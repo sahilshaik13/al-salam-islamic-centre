@@ -55,20 +55,39 @@ Open [http://localhost:3000](http://localhost:3000). The app redirects `/` to `/
 
 ## Deploy on Vercel
 
-The repo root includes `vercel.json` for the CRA app in `frontend/`:
+Root `vercel.json` uses **Vercel Services** (`experimentalServices`) to deploy frontend and backend from one project:
 
-- **Install:** `cd frontend && npm install`
-- **Build:** `cd frontend && npm run build`
-- **Output:** `frontend/build`
-- **SPA rewrites:** all routes serve `index.html` for React Router
+| Service | Root | Routes | Framework |
+|---------|------|--------|-----------|
+| `frontend` | `frontend/` | `/` | Create React App |
+| `backend` | `backend/` | `/_/backend` | FastAPI (`server.py`) |
+
+`frontend/vercel.json` adds SPA rewrites (React Router) and long-cache headers for `/static/*`.
 
 ### Steps
 
 1. Import this repository in [Vercel](https://vercel.com).
-2. Leave **Root Directory** as the repository root (`.`).
-3. Deploy — settings are read from `vercel.json`.
+2. Set the project **Framework Preset** to **Services** (required for `experimentalServices`).
+3. Leave **Root Directory** as the repository root (`.`).
+4. Deploy.
 
-No environment variables are required for the current mock-data prototype.
+### Environment variables (backend)
+
+The UI does not call the API yet. If you enable the backend service, set these in Vercel:
+
+| Variable | Example |
+|----------|---------|
+| `MONGO_URL` | `mongodb+srv://...` |
+| `DB_NAME` | `al_salam` |
+| `CORS_ORIGINS` | `https://your-app.vercel.app` |
+
+API routes are served under `/_/backend/api/` (e.g. `/_/backend/api/status`).
+
+### Local multi-service dev
+
+```bash
+vercel dev -L
+```
 
 ### Local production preview
 
