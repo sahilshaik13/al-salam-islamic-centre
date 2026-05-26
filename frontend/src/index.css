@@ -1,0 +1,361 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =========================================================
+   Markaz Al Salam Academy — Serene Wisdom Design System
+   ========================================================= */
+
+@layer base {
+  :root {
+    /* shadcn tokens (mapped to brand surfaces) */
+    --background: 270 14% 98%;        /* #faf9fb */
+    --foreground: 220 6% 7%;          /* #0E0F11 */
+    --card: 0 0% 100%;
+    --card-foreground: 220 6% 7%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 6% 7%;
+    --primary: 80 31% 31%;            /* #54643b */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 80 56% 82%;          /* #DAECB8 */
+    --secondary-foreground: 220 6% 7%;
+    --muted: 240 11% 95%;
+    --muted-foreground: 240 5% 50%;
+    --accent: 351 81% 92%;            /* #FAD8DF */
+    --accent-foreground: 220 6% 7%;
+    --destructive: 0 84% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 232 9% 76%;             /* #BABCC5 */
+    --input: 232 9% 76%;
+    --ring: 80 56% 82%;
+    --radius: 0.75rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background-color: #faf9fb;
+    color: #0E0F11;
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 500;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* RTL handling for Arabic */
+  html[dir="rtl"] body {
+    font-family: 'Noto Naskh Arabic', 'Amiri', serif;
+    font-weight: 500;
+  }
+
+  html[dir="rtl"] .font-display,
+  html[dir="rtl"] h1,
+  html[dir="rtl"] h2 {
+    font-family: 'Noto Naskh Arabic', 'Amiri', serif;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+}
+
+/* =========================================================
+   Reusable Components
+   ========================================================= */
+@layer components {
+  /* Page surface */
+  .page-surface {
+    min-height: 100vh;
+    background: #faf9fb;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Atmospheric soft blurs */
+  .ambient-glow {
+    position: absolute;
+    pointer-events: none;
+    width: 720px;
+    height: 720px;
+    border-radius: 9999px;
+    filter: blur(120px);
+    opacity: 0.55;
+    background: radial-gradient(closest-side, #E7F9C6 0%, #CAEDF2 65%, transparent 100%);
+    z-index: 0;
+  }
+  .ambient-glow.pink {
+    background: radial-gradient(closest-side, #FAD8DF 0%, #F6D6C8 60%, transparent 100%);
+    opacity: 0.45;
+  }
+  .ambient-glow.blue {
+    background: radial-gradient(closest-side, #AEDBE1 0%, #E7F9C6 70%, transparent 100%);
+    opacity: 0.35;
+  }
+
+  /* Pill Buttons (Markaz signature) */
+  .btn-pill {
+    @apply inline-flex items-center justify-center gap-3 font-body font-medium;
+    position: relative;
+    padding: 0.45em 1.5em;
+    border: 0;
+    border-radius: 4.9375em;
+    color: #0E0F11;
+    font-size: 1rem;
+    line-height: 1.2;
+    text-transform: capitalize;
+    transition: all 0.7s ease;
+    overflow: hidden;
+    cursor: pointer;
+    z-index: 0;
+  }
+  .btn-pill .pill-icon {
+    @apply inline-flex items-center justify-center;
+    width: 2.4em;
+    height: 2.4em;
+    background-color: #0E0F11;
+    color: #fff;
+    border-radius: 9999px;
+    transition: all 0.7s ease;
+    margin-inline-start: 0.4em;
+    margin-inline-end: -1em;
+  }
+
+  .btn-pill.pink { background-color: #FAD8DF; }
+  .btn-pill.blue { background-color: #AEDBE1; }
+  .btn-pill.green { background-color: #DAECB8; }
+  .btn-pill.peach { background-color: #F6D6C8; }
+  .btn-pill.dark {
+    background-color: #0E0F11;
+    color: #FFFFFF;
+  }
+  .btn-pill.dark .pill-icon {
+    background-color: #DAECB8;
+    color: #0E0F11;
+  }
+  .btn-pill.ghost {
+    background-color: transparent;
+    border: 1px solid #BABCC5;
+  }
+
+  .btn-pill:hover {
+    transform: translateY(-1px);
+  }
+  .btn-pill.pink:hover { background-color: #DAECB8; }
+  .btn-pill.blue:hover { background-color: #DAECB8; }
+  .btn-pill.green:hover { background-color: #FAD8DF; }
+  .btn-pill.peach:hover { background-color: #DAECB8; }
+  .btn-pill.dark:hover { background-color: #54643b; }
+  .btn-pill.ghost:hover { background-color: #F7FBFC; border-color: #DAECB8; }
+
+  .btn-pill:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* Form fields */
+  .input-soft {
+    @apply w-full font-body font-medium;
+    padding: 0.825em 1.25em;
+    border: 1px solid #BABCC5;
+    border-radius: 0.7em;
+    background-color: transparent;
+    color: #0E0F11;
+    font-size: 1rem;
+    line-height: 1.4;
+    transition: all 0.45s ease;
+  }
+  .input-soft::placeholder {
+    color: #BABCC5;
+    text-transform: capitalize;
+  }
+  .input-soft:focus {
+    outline: none;
+    border-color: #DAECB8;
+    background-color: #fff;
+  }
+
+  /* Cards */
+  .card-surface {
+    background-color: #fff;
+    border-radius: 1.875em;
+    transition: all 0.7s ease;
+  }
+  .card-interactive {
+    cursor: pointer;
+  }
+  .card-interactive:hover {
+    transform: translateY(-4px);
+  }
+
+  .book-card {
+    background-color: #FFFFFF;
+    border: 0.375em solid #AEDBE1;
+    border-radius: 3.75em;
+    padding: 2.5em 1.5em;
+    text-align: center;
+    transition: all 0.7s ease;
+  }
+  .book-card.pink { border-color: #FAD8DF; }
+  .book-card.peach { border-color: #F6D6C8; }
+  .book-card.green { border-color: #DAECB8; }
+
+  /* Chips / pills */
+  .chip {
+    @apply inline-flex items-center gap-2 font-body font-medium;
+    padding: 0.35em 0.95em;
+    border-radius: 9999px;
+    font-size: 0.8125rem;
+    background: #DAECB8;
+    color: #0E0F11;
+  }
+  .chip.pink { background: #FAD8DF; }
+  .chip.blue { background: #AEDBE1; }
+  .chip.peach { background: #F6D6C8; }
+  .chip.dark { background: #0E0F11; color: #FFF; }
+  .chip-dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 9999px;
+    background-color: #54643b;
+  }
+  .chip.pink .chip-dot { background-color: #71585e; }
+  .chip.blue .chip-dot { background-color: #3a656a; }
+
+  /* Section title */
+  .display-title {
+    @apply font-display;
+    font-weight: 400;
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    color: #0E0F11;
+  }
+
+  .section-divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, #C7C9D1, transparent);
+  }
+
+  /* Stagger entry animations */
+  .stagger > * {
+    opacity: 0;
+    animation: fade-up 0.7s ease forwards;
+  }
+  .stagger > *:nth-child(1) { animation-delay: 0.05s; }
+  .stagger > *:nth-child(2) { animation-delay: 0.15s; }
+  .stagger > *:nth-child(3) { animation-delay: 0.25s; }
+  .stagger > *:nth-child(4) { animation-delay: 0.35s; }
+  .stagger > *:nth-child(5) { animation-delay: 0.45s; }
+  .stagger > *:nth-child(6) { animation-delay: 0.55s; }
+  .stagger > *:nth-child(7) { animation-delay: 0.65s; }
+  .stagger > *:nth-child(8) { animation-delay: 0.75s; }
+
+  /* Custom OTP boxes */
+  .otp-box {
+    width: 3.5rem;
+    height: 4rem;
+    border-radius: 0.9em;
+    border: 1px solid #BABCC5;
+    background-color: #fff;
+    text-align: center;
+    font-family: 'Julius Sans One', serif;
+    font-size: 1.75rem;
+    color: #0E0F11;
+    transition: all 0.45s ease;
+  }
+  .otp-box:focus {
+    outline: none;
+    border-color: #DAECB8;
+    box-shadow: 0 0 0 4px rgba(218, 236, 184, 0.25);
+  }
+
+  /* Course overlay gradient */
+  .course-img-wrap {
+    border-radius: 1.875em;
+    overflow: hidden;
+    position: relative;
+  }
+  .course-img-wrap::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(34, 16, 16, 0) 45%, #471D1D 100%);
+    opacity: 0.65;
+    mix-blend-mode: multiply;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* Nav link underline */
+  .nav-link {
+    position: relative;
+    padding: 0.25em 0;
+    text-transform: capitalize;
+    transition: color 0.45s ease;
+  }
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    inset-inline-start: 0;
+    width: 0;
+    height: 2px;
+    background-color: #0E0F11;
+    transition: width 0.45s ease;
+  }
+  .nav-link:hover::after,
+  .nav-link.active::after {
+    width: 100%;
+  }
+  .nav-link.active {
+    color: #0E0F11;
+  }
+
+  /* Decorative leaf/floral */
+  .leaf-decor {
+    width: 1.25rem;
+    height: 1.25rem;
+    background: #DAECB8;
+    border-radius: 0 100% 0 100%;
+    display: inline-block;
+    transform: rotate(-45deg);
+  }
+}
+
+@layer base {
+  [data-debug-wrapper="true"] {
+    display: contents !important;
+  }
+
+  [data-debug-wrapper="true"] > * {
+    margin-left: inherit;
+    margin-right: inherit;
+    margin-top: inherit;
+    margin-bottom: inherit;
+    padding-left: inherit;
+    padding-right: inherit;
+    padding-top: inherit;
+    padding-bottom: inherit;
+    column-gap: inherit;
+    row-gap: inherit;
+    gap: inherit;
+    border-left-width: inherit;
+    border-right-width: inherit;
+    border-top-width: inherit;
+    border-bottom-width: inherit;
+    border-left-style: inherit;
+    border-right-style: inherit;
+    border-top-style: inherit;
+    border-bottom-style: inherit;
+    border-left-color: inherit;
+    border-right-color: inherit;
+    border-top-color: inherit;
+    border-bottom-color: inherit;
+  }
+}

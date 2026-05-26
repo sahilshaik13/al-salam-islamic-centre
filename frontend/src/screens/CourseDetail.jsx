@@ -1,0 +1,259 @@
+import React, { useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import {
+  ArrowLeft,
+  PlayCircle,
+  BookOpen,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  ChevronUp,
+  FileText,
+  ArrowRight,
+} from "lucide-react";
+import DashboardHeader from "@/components/DashboardHeader";
+import { courseModules, liveClass, communities } from "@/data/mockData";
+import { useApp } from "@/context/AppContext";
+
+export default function CourseDetail() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { isRTL } = useApp();
+  const course = communities.find((c) => c.id === id) || communities[0];
+  const [expanded, setExpanded] = useState({ m1: true });
+
+  const goLesson = (lessonId) =>
+    navigate(`/course/${course.id}/lesson/${lessonId}`);
+  const goTest = (testId) =>
+    navigate(`/course/${course.id}/test/${testId}`);
+
+  return (
+    <div className="page-surface min-h-screen flex flex-col bg-white" data-testid="course-detail-screen">
+      <DashboardHeader />
+
+      <main className="flex-grow max-w-[1280px] mx-auto w-full px-4 md:px-10 py-8 md:py-12">
+        {/* Breadcrumb / cross-nav */}
+        <div className="flex items-center gap-5 text-sm mb-6 flex-wrap">
+          <a
+            href="/my-courses"
+            data-testid="back-to-my-courses-link"
+            onClick={(e) => {
+              e.preventDefault();
+              navigate("/my-courses");
+            }}
+            className="inline-flex items-center gap-2 text-brand-dark/65 hover:text-brand-dark transition-colors duration-500 font-medium"
+          >
+            {isRTL ? <ArrowLeft size={16} className="rotate-180" /> : <ArrowLeft size={16} />}
+            Back to My Courses
+          </a>
+          <span className="text-brand-dark/30">·</span>
+          <a
+            href="/dashboard"
+            data-testid="course-detail-dashboard-link"
+            onClick={(e) => {
+              e.preventDefault();
+              navigate("/dashboard");
+            }}
+            className="text-brand-dark/65 hover:text-brand-dark transition-colors duration-500 font-medium"
+          >
+            Dashboard
+          </a>
+          <a
+            href="/live-classes"
+            data-testid="course-detail-live-classes-link"
+            onClick={(e) => {
+              e.preventDefault();
+              navigate("/live-classes");
+            }}
+            className="text-brand-dark/65 hover:text-brand-dark transition-colors duration-500 font-medium"
+          >
+            Live Classes
+          </a>
+        </div>
+
+        {/* Hero */}
+        <section className="bg-white rounded-[2em] p-7 md:p-10 mb-10 shadow-sm border border-brand-gray-2 relative overflow-hidden" data-testid="course-hero">
+          <div className="absolute -top-20 -right-20 w-80 h-80 bg-brand-green/15 rounded-full blur-3xl pointer-events-none" />
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-10 relative">
+            <div className="md:col-span-7">
+              <div className="flex items-start gap-6 mb-6">
+                <div className="w-24 h-24 bg-brand-green/40 rounded-2xl flex items-center justify-center shrink-0">
+                  <BookOpen size={44} strokeWidth={1.4} className="text-brand-dark" />
+                </div>
+                <div>
+                  <span className="inline-block px-3 py-1 bg-brand-green/40 text-brand-dark text-xs font-bold rounded-full mb-3 uppercase tracking-wide">
+                    {course.category}
+                  </span>
+                  <h2 className="font-display text-4xl md:text-5xl mb-2 text-brand-dark">{course.title}</h2>
+                  <p className="text-xl text-brand-dark/65 font-medium">{course.subtitle}</p>
+                </div>
+              </div>
+              <p className="text-brand-dark/85 text-base leading-relaxed mb-7 max-w-xl">
+                A beautiful introduction to the words of Allah through short surahs from Juz Amma with understanding and practice.
+              </p>
+              <div className="inline-flex items-center gap-3 bg-white/90 backdrop-blur-sm p-2 pe-4 rounded-full border border-white shadow-sm">
+                <img src={liveClass.teacherAvatar} alt="Teacher" className="w-12 h-12 rounded-full object-cover shadow-sm" />
+                <div>
+                  <h4 className="font-bold text-sm text-brand-dark">{liveClass.teacher}</h4>
+                  <p className="text-xs text-brand-dark/60">{liveClass.teacherRole}</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="md:col-span-5 flex flex-col justify-center">
+              <div className="mb-4">
+                <div className="flex justify-between items-end mb-2">
+                  <span className="font-medium text-brand-dark">Your progress</span>
+                  <span className="font-bold text-brand-dark">{course.progress}% complete</span>
+                </div>
+                <div className="h-2 w-full bg-brand-gray-2 rounded-full overflow-hidden">
+                  <div className="h-full bg-brand-green rounded-full" style={{ width: `${course.progress}%` }} />
+                </div>
+                <p className="text-xs text-brand-dark/60 mt-2 text-end">
+                  {course.lessons} of {course.totalLessons} lessons completed
+                </p>
+              </div>
+              <button
+                data-testid="start-continue-course-btn"
+                onClick={() => goLesson("l3")}
+                className="btn-pill green w-full py-3.5 text-[15px]"
+              >
+                <PlayCircle size={18} strokeWidth={1.7} />
+                Start / Continue course
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Learning path */}
+        <h3 className="font-display text-2xl mb-6 text-brand-dark">Learning Path</h3>
+        <div className="flex flex-col gap-4">
+          {courseModules.map((mod, mi) => {
+            const isOpen = expanded[mod.id];
+            return (
+              <div
+                key={mod.id}
+                data-testid={`module-${mod.id}`}
+                className="bg-white rounded-[1.5em] border border-brand-gray-2 overflow-hidden shadow-sm transition-all duration-500"
+              >
+                <button
+                  onClick={() => setExpanded((e) => ({ ...e, [mod.id]: !e[mod.id] }))}
+                  className="w-full p-6 flex items-center justify-between hover:bg-brand-surface-soft/60 transition-colors duration-500"
+                >
+                  <div className="flex items-center gap-4 text-start">
+                    <div
+                      className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
+                        mod.completed === mod.total
+                          ? "bg-brand-green text-brand-dark"
+                          : "bg-brand-gray-2 text-brand-dark/60"
+                      }`}
+                    >
+                      {mod.completed === mod.total ? (
+                        <Check size={16} strokeWidth={2.4} />
+                      ) : (
+                        <ChevronRight size={14} strokeWidth={2.2} />
+                      )}
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-lg text-brand-dark">{mod.title}</h4>
+                      {mod.desc && <p className="text-sm text-brand-dark/60">{mod.desc}</p>}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <span className="text-sm text-brand-dark/60 font-medium">
+                      {mod.completed} / {mod.total} lessons
+                    </span>
+                    {isOpen ? (
+                      <ChevronUp size={18} className="text-brand-dark/60" strokeWidth={1.8} />
+                    ) : (
+                      <ChevronDown size={18} className="text-brand-dark/60" strokeWidth={1.8} />
+                    )}
+                  </div>
+                </button>
+
+                {isOpen && mod.lessons.length > 0 && (
+                  <ul className="divide-y divide-brand-gray-2">
+                    {mod.lessons.map((l) => {
+                      if (l.status === "test") {
+                        return (
+                          <li
+                            key={l.id}
+                            className="flex flex-col sm:flex-row sm:items-center justify-between p-4 px-6 hover:bg-brand-surface-soft/60 bg-[#FFF2F2]/40 transition-colors duration-500 gap-3"
+                          >
+                            <div className="flex items-center gap-4">
+                              <FileText size={20} strokeWidth={1.6} className="text-rose-500" />
+                              <span className="font-medium text-brand-dark">{l.title}</span>
+                              <span className="text-[11px] text-rose-500 bg-rose-100 px-2 py-1 rounded font-bold uppercase tracking-wider">
+                                Required test
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-4">
+                              <span className="text-sm text-brand-dark/60 font-medium">Not started</span>
+                              <button
+                                data-testid={`take-test-${l.id}-btn`}
+                                onClick={() => goTest(l.id)}
+                                className="flex items-center gap-1.5 px-4 py-2 bg-rose-100 text-rose-600 rounded-full text-sm font-bold hover:bg-rose-200 transition-colors duration-500"
+                              >
+                                <ArrowRight size={14} strokeWidth={2} />
+                                Take test
+                              </button>
+                            </div>
+                          </li>
+                        );
+                      }
+                      const isProgress = l.status === "progress";
+                      const isCompleted = l.status === "completed";
+                      return (
+                        <li
+                          key={l.id}
+                          className={`flex flex-col sm:flex-row sm:items-center justify-between p-4 px-6 transition-colors duration-500 gap-3 ${
+                            isProgress ? "bg-brand-green/15" : "hover:bg-brand-surface-soft/60"
+                          }`}
+                        >
+                          <div className="flex items-center gap-4">
+                            {isCompleted ? (
+                              <div className="w-5 h-5 rounded-full bg-brand-green flex items-center justify-center shrink-0">
+                                <Check size={12} strokeWidth={2.5} className="text-brand-dark" />
+                              </div>
+                            ) : isProgress ? (
+                              <div className="w-5 h-5 rounded-full bg-brand-green flex items-center justify-center shrink-0">
+                                <div className="w-2 h-2 bg-brand-dark rounded-full" />
+                              </div>
+                            ) : (
+                              <div className="w-5 h-5 rounded-full border-2 border-brand-form-border shrink-0" />
+                            )}
+                            <span className={`${isProgress ? "font-bold" : "font-medium"} text-brand-dark`}>{l.title}</span>
+                            <span className="hidden md:inline-flex items-center gap-1 text-xs text-brand-dark/55 bg-brand-gray-2 px-2 py-1 rounded">
+                              <BookOpen size={12} strokeWidth={1.6} /> Lesson
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-4">
+                            <span className="text-sm text-brand-dark/60 font-medium">
+                              {isCompleted ? "Completed" : isProgress ? "In progress" : "Not started"}
+                            </span>
+                            <button
+                              data-testid={`open-lesson-${l.id}-btn`}
+                              onClick={() => goLesson(l.id)}
+                              className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-colors duration-500 ${
+                                isProgress
+                                  ? "btn-pill green !py-2"
+                                  : "border border-brand-form-border hover:bg-brand-surface-soft/60 text-brand-dark"
+                              }`}
+                            >
+                              <PlayCircle size={14} strokeWidth={1.7} />
+                              {isCompleted ? "Review" : "Open lesson"}
+                            </button>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </main>
+    </div>
+  );
+}
