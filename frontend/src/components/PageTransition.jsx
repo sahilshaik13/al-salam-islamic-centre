@@ -39,7 +39,7 @@ export default function PageTransition({ children }) {
     <div
       key={pathKey}
       style={{
-        animation: `${anim} 0.55s cubic-bezier(0.22, 0.8, 0.24, 1) both`,
+        animation: `${anim} 1.1s cubic-bezier(0.16, 1, 0.3, 1) both`,
         minHeight: "100vh",
         willChange: "transform, opacity",
       }}
