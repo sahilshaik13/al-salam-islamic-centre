@@ -4,6 +4,9 @@ module.exports = {
   content: ["./src/**/*.{js,jsx,ts,tsx}", "./public/index.html"],
   theme: {
     extend: {
+      screens: {
+        desktop: "768px",
+      },
       fontFamily: {
         display: ['"Julius Sans One"', "serif"],
         body: ['Quicksand', "sans-serif"],

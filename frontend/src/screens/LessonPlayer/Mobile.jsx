@@ -1,0 +1,129 @@
+import React, { useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import {
+  ArrowLeft,
+  Play,
+  Volume2,
+  Maximize2,
+  Settings,
+  FileText,
+  HelpCircle,
+  ChevronRight,
+  ChevronLeft,
+  Check,
+} from "lucide-react";
+import DashboardHeader from "@/components/DashboardHeader";
+import { useApp } from "@/context/AppContext";
+
+export default function LessonPlayerMobile() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { isRTL } = useApp();
+  const [playing, setPlaying] = useState(false);
+
+  const goBack = () => navigate(`/course/${id}`);
+
+  return (
+    <div className="page-surface bg-[#F7FBFC]" data-testid="lesson-player-screen">
+      <DashboardHeader />
+
+      <main className="m-page w-full">
+        <div className="m-stack mb-3">
+          <h1 className="font-display m-title-page text-brand-dark uppercase">
+            Surah Al-Kahf
+          </h1>
+          <button
+            data-testid="back-to-course-btn"
+            onClick={goBack}
+            className="btn-pill pink py-2 px-4 text-xs w-full"
+          >
+            <ArrowLeft size={13} strokeWidth={1.8} />
+            Back to course
+          </button>
+        </div>
+        <div className="mb-4">
+          <span className="chip green text-xs">Qur'an • Juz Amma</span>
+        </div>
+
+        <div className="bg-brand-dark rounded-[1.25em] aspect-video relative overflow-hidden shadow-[0_16px_48px_-24px_rgba(0,0,0,0.4)] mb-4" data-testid="lesson-player">
+          <div className="absolute inset-0 flex items-center justify-center">
+            <button
+              onClick={() => setPlaying((p) => !p)}
+              className="w-14 h-14 bg-brand-green rounded-full flex items-center justify-center text-brand-dark shadow-xl"
+            >
+              <Play size={24} strokeWidth={2} className="ms-0.5" />
+            </button>
+          </div>
+          <div className="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/80 to-transparent">
+            <div className="h-0.5 bg-white/30 rounded-full mb-2 relative">
+              <div className="absolute left-0 top-0 bottom-0 bg-brand-green rounded-full w-1/4" />
+            </div>
+            <div className="flex items-center justify-between text-white text-xs">
+              <div className="flex items-center gap-3">
+                <Play size={14} strokeWidth={1.8} />
+                <Volume2 size={14} strokeWidth={1.8} />
+                <span className="text-brand-gray text-[10px]">00:00 / 15:24</span>
+              </div>
+              <div className="flex items-center gap-3 text-brand-gray">
+                <Settings size={14} strokeWidth={1.8} />
+                <Maximize2 size={14} strokeWidth={1.8} />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-[1.25em] border border-brand-gray-2 p-4 shadow-sm mb-5" data-testid="lesson-materials">
+          <h3 className="text-[10px] font-bold text-brand-dark/60 uppercase tracking-wider mb-2">
+            Materials & Activities
+          </h3>
+          <div className="flex flex-col">
+            <MaterialItem icon={FileText} bg="bg-brand-green" title="Surah Al-Kahf (Ayat 1–20)" sub="PDF • 2.4 MB" />
+            <hr className="border-brand-gray-2 my-1.5" />
+            <MaterialItem icon={HelpCircle} bg="bg-brand-pink" title="Attached Test" sub="10 questions" />
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <button
+            data-testid="previous-lesson-btn"
+            onClick={goBack}
+            className="btn-pill ghost py-2.5 text-sm w-full"
+          >
+            {isRTL ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
+            Previous lesson
+          </button>
+          <button
+            data-testid="mark-complete-btn"
+            onClick={goBack}
+            className="btn-pill green py-2.5 text-sm w-full"
+          >
+            <Check size={14} strokeWidth={2.2} />
+            Mark Complete
+            {isRTL ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}
+          </button>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+function MaterialItem({ icon: Icon, bg, title, sub }) {
+  return (
+    <a
+      href="#"
+      onClick={(e) => e.preventDefault()}
+      className="flex items-center justify-between p-3 rounded-xl hover:bg-brand-surface-soft/60 transition-all duration-500 group"
+    >
+      <div className="flex items-center gap-3">
+        <div className={`w-10 h-10 rounded-[0.6em] ${bg} text-brand-dark flex items-center justify-center`}>
+          <Icon size={18} strokeWidth={1.7} />
+        </div>
+        <div className="text-start">
+          <h4 className="text-sm font-medium text-brand-dark">{title}</h4>
+          <p className="text-xs text-brand-dark/55 mt-0.5">{sub}</p>
+        </div>
+      </div>
+      <ChevronRight size={14} className="text-brand-dark/40 group-hover:text-brand-dark transition-colors duration-500" />
+    </a>
+  );
+}

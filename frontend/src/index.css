@@ -73,7 +73,8 @@
   }
 
   html, body {
-    overflow-x: hidden;
+    /* clip — unlike hidden, does not force overflow-y: auto (nested scroll trap) */
+    overflow-x: clip;
     overscroll-behavior-x: none;
   }
 
@@ -88,10 +89,9 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Page transition wrapper */
+  /* Page transition wrapper — no min-height here (avoids nested 100vh double-scroll) */
   .page-transition {
-    min-height: 100vh;
-    will-change: transform, opacity;
+    min-height: 0;
     animation: page-slide-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
     transform-origin: center top;
   }
@@ -126,9 +126,10 @@
   /* Page surface */
   .page-surface {
     min-height: 100vh;
+    min-height: 100dvh;
     background: #faf9fb;
     position: relative;
-    overflow-x: hidden;
+    overflow: clip;
   }
 
   /* Atmospheric soft blurs */
@@ -142,6 +143,14 @@
     opacity: 0.55;
     background: radial-gradient(closest-side, #E7F9C6 0%, #CAEDF2 65%, transparent 100%);
     z-index: 0;
+  }
+  .ambient-glow-tl {
+    top: -20%;
+    left: -15%;
+  }
+  .ambient-glow-br {
+    bottom: -25%;
+    right: -10%;
   }
   .ambient-glow.pink {
     background: radial-gradient(closest-side, #FAD8DF 0%, #F6D6C8 60%, transparent 100%);
@@ -381,7 +390,7 @@
     transform: rotate(-45deg);
   }
 
-  /* Mobile bottom nav */
+  /* Mobile bottom nav — visibility controlled in mobile.css / desktop.css */
   .mobile-bottom-nav {
     position: fixed;
     bottom: 0;
@@ -394,37 +403,6 @@
     border-top: 1px solid rgba(186, 188, 197, 0.22);
     padding: 0.5em max(0.75em, env(safe-area-inset-left)) calc(0.45em + env(safe-area-inset-bottom)) max(0.75em, env(safe-area-inset-right));
     display: none;
-  }
-  @media (max-width: 767px) {
-    .mobile-bottom-nav { display: flex; }
-    /* Add bottom padding to authed pages so nav bar doesn't overlap content */
-    body.has-bottom-nav { padding-bottom: 72px; }
-  }
-}
-
-/* =========================================================
-   Small-screen tweaks (iPhone SE down to 360px)
-   ========================================================= */
-@media (max-width: 480px) {
-  .otp-box {
-    width: 2.5rem !important;
-    height: 3.25rem !important;
-    font-size: 1.35rem !important;
-  }
-  .display-title,
-  .font-display {
-    letter-spacing: -0.01em;
-  }
-  .btn-pill {
-    font-size: 0.95rem;
-    padding: 0.5em 1.2em;
-  }
-  .card-surface,
-  .book-card {
-    padding: 1.25em;
-  }
-  .page-transition {
-    animation-duration: 0.45s;
   }
 }
 

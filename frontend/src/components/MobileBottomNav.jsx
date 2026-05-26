@@ -28,7 +28,7 @@ export default function MobileBottomNav() {
 
   return (
     <nav className="mobile-bottom-nav" data-testid="mobile-bottom-nav">
-      <div className="flex items-center justify-around w-full">
+      <div className="flex items-center justify-around w-full max-w-full">
         {tabs.map((tab) => {
           const active = isActive(tab.to);
           return (
@@ -36,17 +36,17 @@ export default function MobileBottomNav() {
               key={tab.to}
               to={tab.to}
               data-testid={`mobile-nav-${tab.to.replace("/", "")}`}
-              className="flex flex-col items-center justify-center gap-1 flex-1 py-1 transition-transform duration-300 active:scale-95"
+              className="flex flex-col items-center justify-center gap-0.5 flex-1 min-w-0 py-0.5 transition-transform duration-300 active:scale-95"
             >
               <span
-                className={`flex items-center justify-center w-10 h-9 rounded-2xl transition-all duration-500 ${
+                className={`flex items-center justify-center w-8 h-7 rounded-xl transition-all duration-500 ${
                   active ? "bg-[#DAECB8] text-brand-dark" : "text-brand-dark/55"
                 }`}
               >
-                <tab.icon size={18} strokeWidth={1.7} />
+                <tab.icon size={16} strokeWidth={1.7} />
               </span>
               <span
-                className={`text-[10px] font-medium transition-colors duration-500 ${
+                className={`text-[9px] font-medium leading-none truncate max-w-full px-0.5 transition-colors duration-500 ${
                   active ? "text-brand-dark" : "text-brand-dark/55"
                 }`}
               >

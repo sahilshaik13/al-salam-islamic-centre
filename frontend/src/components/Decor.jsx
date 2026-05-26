@@ -35,16 +35,8 @@ export function FloralDecor({ side = "right" }) {
 export function AmbientGlows() {
   return (
     <>
-      <div
-        className="ambient-glow"
-        style={{ top: "-20%", left: "-15%" }}
-        aria-hidden="true"
-      />
-      <div
-        className="ambient-glow pink"
-        style={{ bottom: "-25%", right: "-10%" }}
-        aria-hidden="true"
-      />
+      <div className="ambient-glow ambient-glow-tl" aria-hidden="true" />
+      <div className="ambient-glow pink ambient-glow-br" aria-hidden="true" />
     </>
   );
 }

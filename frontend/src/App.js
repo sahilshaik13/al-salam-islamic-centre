@@ -3,6 +3,7 @@ import "@/App.css";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "sonner";
 import { AppProvider } from "@/context/AppContext";
+import { ViewportProvider, useViewport } from "@/context/ViewportContext";
 import PageTransition from "@/components/PageTransition";
 import MobileBottomNav from "@/components/MobileBottomNav";
 
@@ -30,11 +31,12 @@ function ScrollToTopOnRouteChange() {
 
 /* Show bottom nav only on authed routes (dashboard, courses, lessons, profile) */
 function ConditionalBottomNav() {
+  const { isMobile } = useViewport();
   const location = useLocation();
   const path = location.pathname;
   const authedPrefixes = ["/dashboard", "/my-courses", "/course", "/live-classes", "/profile"];
   const show = authedPrefixes.some((p) => path === p || path.startsWith(p + "/") || path === p);
-  if (!show) return null;
+  if (!isMobile || !show) return null;
   return <MobileBottomNav />;
 }
 
@@ -44,6 +46,7 @@ const T = (el) => <PageTransition>{el}</PageTransition>;
 function App() {
   return (
     <AppProvider>
+      <ViewportProvider>
       <div className="App">
         <BrowserRouter>
           <ScrollToTopOnRouteChange />
@@ -68,6 +71,7 @@ function App() {
         </BrowserRouter>
         <Toaster position="top-center" richColors />
       </div>
+      </ViewportProvider>
     </AppProvider>
   );
 }

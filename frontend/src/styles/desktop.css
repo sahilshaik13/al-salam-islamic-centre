@@ -1,0 +1,20 @@
+/* =========================================================
+   Desktop-only styles (≥768px)
+   Scoped via .viewport-desktop on <html>
+   ========================================================= */
+
+.viewport-desktop .mobile-bottom-nav {
+  display: none !important;
+}
+
+.viewport-desktop body.has-bottom-nav {
+  padding-bottom: 0;
+}
+
+.viewport-desktop .login-card-desktop:hover {
+  transform: translateY(-4px);
+}
+
+.viewport-desktop .waveform-mobile-compact {
+  display: none;
+}
