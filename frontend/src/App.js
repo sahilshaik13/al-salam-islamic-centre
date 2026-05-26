@@ -1,8 +1,9 @@
 import React, { useEffect } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "sonner";
 import { AppProvider } from "@/context/AppContext";
+import PageTransition from "@/components/PageTransition";
 
 import Login from "@/screens/Login";
 import OtpVerification from "@/screens/OtpVerification";
@@ -19,11 +20,15 @@ import LiveClasses from "@/screens/LiveClasses";
 import Profile from "@/screens/Profile";
 
 function ScrollToTopOnRouteChange() {
+  const location = useLocation();
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
-  });
+  }, [location.pathname]);
   return null;
 }
+
+/* Wrap an element so each route transition animates on mount. */
+const T = (el) => <PageTransition>{el}</PageTransition>;
 
 function App() {
   return (
@@ -33,19 +38,19 @@ function App() {
           <ScrollToTopOnRouteChange />
           <Routes>
             <Route path="/" element={<Navigate to="/login" replace />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/otp" element={<OtpVerification />} />
-            <Route path="/access-code" element={<AccessCode />} />
-            <Route path="/onboarding" element={<Onboarding />} />
-            <Route path="/communities" element={<Communities />} />
-            <Route path="/invite-result" element={<InviteResult />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/my-courses" element={<MyCourses />} />
-            <Route path="/course/:id" element={<CourseDetail />} />
-            <Route path="/course/:id/lesson/:lessonId" element={<LessonPlayer />} />
-            <Route path="/course/:id/test/:testId" element={<TestAttempt />} />
-            <Route path="/live-classes" element={<LiveClasses />} />
-            <Route path="/profile" element={<Profile />} />
+            <Route path="/login" element={T(<Login />)} />
+            <Route path="/otp" element={T(<OtpVerification />)} />
+            <Route path="/access-code" element={T(<AccessCode />)} />
+            <Route path="/onboarding" element={T(<Onboarding />)} />
+            <Route path="/communities" element={T(<Communities />)} />
+            <Route path="/invite-result" element={T(<InviteResult />)} />
+            <Route path="/dashboard" element={T(<Dashboard />)} />
+            <Route path="/my-courses" element={T(<MyCourses />)} />
+            <Route path="/course/:id" element={T(<CourseDetail />)} />
+            <Route path="/course/:id/lesson/:lessonId" element={T(<LessonPlayer />)} />
+            <Route path="/course/:id/test/:testId" element={T(<TestAttempt />)} />
+            <Route path="/live-classes" element={T(<LiveClasses />)} />
+            <Route path="/profile" element={T(<Profile />)} />
             <Route path="*" element={<Navigate to="/login" replace />} />
           </Routes>
         </BrowserRouter>

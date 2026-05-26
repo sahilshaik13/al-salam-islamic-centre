@@ -3,6 +3,41 @@
 @tailwind utilities;
 
 /* =========================================================
+   Global keyframes (defined outside @layer so they always
+   exist regardless of Tailwind purge).
+   ========================================================= */
+@keyframes fade-up {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes slide-in-right {
+  0% { opacity: 0; transform: translateX(40px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes slide-in-left {
+  0% { opacity: 0; transform: translateX(-40px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes page-slide-in {
+  0% { opacity: 0; transform: translateX(50px); filter: blur(2px); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: translateX(0); filter: blur(0); }
+}
+@keyframes page-slide-in-back {
+  0% { opacity: 0; transform: translateX(-50px); filter: blur(2px); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: translateX(0); filter: blur(0); }
+}
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* =========================================================
    Markaz Al Salam Academy — Serene Wisdom Design System
    ========================================================= */
 
