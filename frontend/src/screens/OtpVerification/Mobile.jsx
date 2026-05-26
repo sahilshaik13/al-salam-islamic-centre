@@ -41,24 +41,32 @@ export default function OtpVerificationMobile() {
           <button type="button" data-testid="change-phone-btn-top" onClick={() => navigate("/login")} className="text-xs text-brand-dark/70 underline mb-5">
             Change phone number
           </button>
-          <div className="otp-row flex justify-between mx-auto mb-5 px-2">
+          <div className="otp-row mb-5">
             {code.map((v, i) => (
               <input key={i} ref={(el) => (inputs.current[i] = el)} value={v} onChange={(e) => onChange(i, e.target.value)} maxLength={1} inputMode="numeric" data-testid={`otp-input-${i}`} className="otp-box" />
             ))}
           </div>
           <div className="flex flex-col items-center gap-1 text-xs text-brand-dark/65 mb-5 px-3">
-            <div className="flex items-center gap-1.5"><Clock size={14} /><span>{t("didntReceive")}</span></div>
+            <div className="flex items-center gap-1.5"><Clock size={15} /><span>{t("didntReceive")}</span></div>
             <span>{t("resendIn")} <strong className="text-brand-dark">00:{seconds.toString().padStart(2, "0")}</strong></span>
           </div>
-          <div className="px-4">
-            <button type="button" data-testid="verify-code-btn" onClick={() => navigate("/onboarding")} className="btn-pill green w-full py-3 text-sm mb-4">Verify code</button>
-            <div className="flex flex-col gap-2 mb-5">
-              <button type="button" data-testid="resend-btn" className="btn-pill ghost py-2.5 text-sm" onClick={() => setSeconds(45)}><RotateCw size={14} /> {t("resendCode")}</button>
-              <button type="button" data-testid="change-phone-btn" onClick={() => navigate("/login")} className="btn-pill ghost py-2.5 text-sm"><Phone size={14} /> Change phone number</button>
-            </div>
-            <div className="border-t border-brand-form-border/40 pt-4 space-y-3 pb-4">
-              <button type="button" data-testid="otp-use-access-code-btn" onClick={() => navigate("/access-code")} className="w-full text-sm font-medium text-brand-dark underline"><Key size={14} className="inline me-1" /> Use temporary access code</button>
-              <button type="button" data-testid="contact-support-btn" className="btn-pill ghost w-full py-2.5 text-sm"><LifeBuoy size={14} /> Contact Support</button>
+          <div className="px-4 flex flex-col gap-2.5 pb-4">
+            <button type="button" data-testid="verify-code-btn" onClick={() => navigate("/onboarding")} className="btn-pill green w-full">
+              Verify code
+            </button>
+            <button type="button" data-testid="resend-btn" className="btn-pill ghost w-full" onClick={() => setSeconds(45)}>
+              <RotateCw size={16} strokeWidth={1.7} /> {t("resendCode")}
+            </button>
+            <button type="button" data-testid="change-phone-btn" onClick={() => navigate("/login")} className="btn-pill ghost w-full">
+              <Phone size={16} strokeWidth={1.7} /> Change phone number
+            </button>
+            <div className="border-t border-brand-form-border/40 pt-3 flex flex-col gap-2.5">
+              <button type="button" data-testid="otp-use-access-code-btn" onClick={() => navigate("/access-code")} className="btn-pill ghost w-full">
+                <Key size={16} strokeWidth={1.7} /> Use temporary access code
+              </button>
+              <button type="button" data-testid="contact-support-btn" className="btn-pill ghost w-full">
+                <LifeBuoy size={16} strokeWidth={1.7} /> Contact Support
+              </button>
             </div>
           </div>
         </div>

@@ -42,17 +42,17 @@ export default function AccessCodeDesktop() {
 
           <div className="space-y-2 mb-6">
             <label className="block text-sm font-semibold text-brand-dark">{t("accessCodeLabel")}</label>
-            <div className="relative">
-              <div className="absolute inset-y-0 start-0 ps-4 flex items-center pointer-events-none">
-                <Key size={18} strokeWidth={1.5} className="text-brand-form-border" />
-              </div>
+            <div className="relative field-with-icon">
+              <span className="field-icon-slot" aria-hidden="true">
+                <Key size={18} strokeWidth={1.5} />
+              </span>
               <input
                 type="text"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 placeholder={t("accessCodePlaceholder")}
                 data-testid="access-code-input"
-                className="input-soft ps-12 text-sm"
+                className="input-soft text-sm"
               />
             </div>
           </div>

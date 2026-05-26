@@ -10,8 +10,8 @@ import {
   ChevronDown,
 } from "lucide-react";
 import DashboardHeader from "@/components/DashboardHeader";
-import { liveClass, upcomingClasses } from "@/data/mockData";
 import { useApp } from "@/context/AppContext";
+import { useLiveClassFilter } from "./useLiveClassFilter";
 
 const iconBgByAccent = {
   green: "bg-brand-green/40 text-brand-dark",
@@ -23,6 +23,7 @@ const iconBgByAccent = {
 export default function LiveClassesDesktop() {
   const navigate = useNavigate();
   const { isRTL } = useApp();
+  const { filter, setFilter, filters, hero, listed, activeFilter, isEmpty } = useLiveClassFilter();
 
   return (
     <div className="page-surface min-h-screen flex flex-col bg-[#faf9fb]" data-testid="live-classes-screen">
@@ -59,84 +60,119 @@ export default function LiveClassesDesktop() {
           </button>
         </div>
 
-        <div className="flex gap-3 mb-8 justify-center w-full">
-          <button className="btn-pill green py-2 px-5 text-sm font-medium whitespace-nowrap">
-            All Classes
-          </button>
-          <button className="btn-pill ghost py-2 px-5 text-sm font-medium whitespace-nowrap">
-            Today
-          </button>
-          <button className="btn-pill ghost py-2 px-5 text-sm font-medium whitespace-nowrap">
-            This Week
-          </button>
-          <button className="btn-pill ghost py-2 px-5 text-sm font-medium whitespace-nowrap">
-            Next 7 Days
-          </button>
+        <div className="flex gap-3 mb-8 justify-center w-full flex-wrap" data-testid="live-class-filters">
+          {filters.map((f) => (
+            <button
+              key={f.key}
+              type="button"
+              data-testid={`live-filter-${f.key}`}
+              onClick={() => setFilter(f.key)}
+              className={`btn-pill py-2 px-5 text-sm font-medium whitespace-nowrap ${
+                filter === f.key ? "green" : "ghost"
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
         </div>
 
         <div className="w-full space-y-8">
-          <div className="bg-white rounded-2xl p-7 shadow-sm relative overflow-hidden border border-brand-gray-2/60 card-interactive" data-testid="today-live-card">
-            <div className="absolute bottom-0 end-0 w-32 h-32 bg-brand-green/30 rounded-tl-full opacity-50 z-0" />
-            <div className="relative">
-              <div className="flex items-center gap-3 mb-4">
-                <span className="text-xs font-bold tracking-wider text-brand-dark/55 uppercase">
-                  Today's Live Class
-                </span>
-                <span className="chip pink text-[10px] font-bold">LIVE</span>
-              </div>
-              <h2 className="text-2xl text-brand-dark mb-6 font-display">Qur'an - Surah Al-Kahf</h2>
-              <div className="grid grid-cols-2 gap-6">
-                <div className="space-y-5">
-                  <div className="flex items-center gap-3">
-                    <img src={liveClass.teacherAvatar} alt="Teacher" className="w-12 h-12 rounded-full object-cover" />
-                    <div>
-                      <div className="font-medium text-brand-dark">Ustadh Abdullah</div>
-                      <div className="text-sm text-brand-dark/55">Qur'an Teacher</div>
-                    </div>
-                  </div>
-                  <div className="space-y-3 pt-2">
-                    <InfoRow icon={Calendar} title="Today" sub="May 25, 2026" />
-                    <InfoRow icon={Clock} title="07:30 PM" sub="(Oman Time)" />
-                    <InfoRow icon={Users} title="128" sub="Students joining" />
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-3 justify-center">
-                  <button data-testid="hero-join-class-btn" className="w-full py-3 px-4 bg-[#DAECB8] hover:bg-[#FAD8DF] text-brand-dark rounded-xl font-medium flex items-center justify-center gap-2 transition-all duration-700 ease">
-                    Join class
-                    <ArrowRight size={15} strokeWidth={1.8} />
-                  </button>
-                  <button className="w-full py-3 px-4 bg-white border border-brand-gray-2 hover:bg-brand-surface-soft/60 text-brand-dark rounded-xl font-medium flex items-center justify-center gap-2 transition-colors duration-500">
-                    <Calendar size={15} strokeWidth={1.6} />
-                    Add to calendar
-                  </button>
-                  <button className="w-full py-3 px-4 bg-white border border-brand-gray-2 hover:bg-brand-surface-soft/60 text-brand-dark rounded-xl font-medium flex items-center justify-center gap-2 transition-colors duration-500">
-                    View class details
-                    <ArrowRight size={15} strokeWidth={1.7} />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
+          {hero && <HeroCard session={hero} />}
 
           <div>
-            <h3 className="text-xl text-brand-dark mb-4 font-display">Upcoming</h3>
-            <div className="bg-white rounded-2xl shadow-sm p-2 border border-brand-gray-2/60">
-              <div className="space-y-2">
-                {upcomingClasses.map((u) => (
-                  <UpcomingItem key={u.id} u={u} />
-                ))}
+            <h3 className="text-xl text-brand-dark mb-1 font-display">
+              {hero ? "More in this view" : activeFilter?.label ?? "Classes"}
+            </h3>
+            <p className="text-sm text-brand-dark/55 mb-4">
+              {listed.length} class{listed.length === 1 ? "" : "es"} scheduled
+            </p>
+
+            {isEmpty ? (
+              <div
+                className="bg-white rounded-2xl border border-brand-gray-2/60 p-10 text-center text-brand-dark/55"
+                data-testid="live-classes-empty"
+              >
+                No live classes in this period. Try another filter.
               </div>
-              <div className="mt-4 text-center pb-2">
-                <button className="btn-pill ghost py-2 px-5 text-sm">
-                  View all scheduled classes
-                  <ChevronDown size={14} strokeWidth={1.7} />
-                </button>
+            ) : (
+              <div className="bg-white rounded-2xl shadow-sm p-2 border border-brand-gray-2/60">
+                <div className="space-y-2">
+                  {listed.map((u) => (
+                    <UpcomingItem key={u.id} u={u} />
+                  ))}
+                </div>
+                <div className="mt-4 text-center pb-2">
+                  <button type="button" className="btn-pill ghost py-2 px-5 text-sm">
+                    View all scheduled classes
+                    <ChevronDown size={14} strokeWidth={1.7} />
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </main>
+    </div>
+  );
+}
+
+function HeroCard({ session }) {
+  return (
+    <div
+      className="bg-white rounded-2xl p-7 shadow-sm relative overflow-hidden border border-brand-gray-2/60 card-interactive"
+      data-testid="today-live-card"
+    >
+      <div className="absolute bottom-0 end-0 w-32 h-32 bg-brand-green/30 rounded-tl-full opacity-50 z-0" />
+      <div className="relative">
+        <div className="flex items-center gap-3 mb-4">
+          <span className="text-xs font-bold tracking-wider text-brand-dark/55 uppercase">
+            {session.isLive ? "Today's Live Class" : "Featured class"}
+          </span>
+          {session.isLive && <span className="chip pink text-[10px] font-bold">LIVE</span>}
+        </div>
+        <h2 className="text-2xl text-brand-dark mb-6 font-display">{session.title}</h2>
+        <div className="grid grid-cols-2 gap-6">
+          <div className="space-y-5">
+            <div className="flex items-center gap-3">
+              <img src={session.teacherAvatar} alt="Teacher" className="w-12 h-12 rounded-full object-cover" />
+              <div>
+                <div className="font-medium text-brand-dark">{session.teacher}</div>
+                <div className="text-sm text-brand-dark/55">{session.teacherRole}</div>
+              </div>
+            </div>
+            <div className="space-y-3 pt-2">
+              <InfoRow icon={Calendar} title={session.date} sub={session.dateLong} />
+              <InfoRow icon={Clock} title={session.time} sub="(Oman Time)" />
+              <InfoRow icon={Users} title={String(session.studentsJoining)} sub="Students joining" />
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-3 justify-center">
+            <button
+              type="button"
+              data-testid="hero-join-class-btn"
+              className="w-full py-3 px-4 bg-[#DAECB8] hover:bg-[#FAD8DF] text-brand-dark rounded-xl font-medium flex items-center justify-center gap-2 transition-all duration-700 ease"
+            >
+              Join class
+              <ArrowRight size={15} strokeWidth={1.8} />
+            </button>
+            <button
+              type="button"
+              className="w-full py-3 px-4 bg-white border border-brand-gray-2 hover:bg-brand-surface-soft/60 text-brand-dark rounded-xl font-medium flex items-center justify-center gap-2 transition-colors duration-500"
+            >
+              <Calendar size={15} strokeWidth={1.6} />
+              Add to calendar
+            </button>
+            <button
+              type="button"
+              className="w-full py-3 px-4 bg-white border border-brand-gray-2 hover:bg-brand-surface-soft/60 text-brand-dark rounded-xl font-medium flex items-center justify-center gap-2 transition-colors duration-500"
+            >
+              View class details
+              <ArrowRight size={15} strokeWidth={1.7} />
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -160,13 +196,18 @@ function UpcomingItem({ u }) {
       className="flex flex-row items-center justify-between p-4 rounded-xl border border-brand-gray-2 hover:bg-brand-surface-soft/60 transition-colors duration-500 gap-4"
       data-testid={`upcoming-${u.id}`}
     >
-      <div className="flex items-center gap-4 w-1/3">
+      <div className="flex items-center gap-4 w-1/3 min-w-0">
         <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${a}`}>
           <BookOpen size={20} strokeWidth={1.6} />
         </div>
-        <div>
+        <div className="min-w-0">
           <h4 className="font-medium text-brand-dark text-sm">{u.title}</h4>
           <p className="text-xs text-brand-dark/55">{u.teacher}</p>
+          {u.category && (
+            <span className="text-[10px] font-bold uppercase tracking-wider text-brand-dark/45">
+              {u.category}
+            </span>
+          )}
         </div>
       </div>
       <div className="flex items-center gap-8">
@@ -185,8 +226,10 @@ function UpcomingItem({ u }) {
           </div>
         </div>
       </div>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2 shrink-0">
         <button
+          type="button"
+          disabled={!u.canJoin}
           className={`px-4 py-1.5 bg-[#DAECB8] text-brand-dark rounded-lg text-xs font-medium flex items-center justify-center gap-1 transition-all duration-500 ${
             u.canJoin ? "hover:bg-[#FAD8DF]" : "opacity-60 cursor-not-allowed"
           }`}
@@ -194,7 +237,10 @@ function UpcomingItem({ u }) {
           Join class
           <ArrowRight size={12} strokeWidth={1.8} />
         </button>
-        <button className="px-4 py-1.5 bg-white border border-brand-gray-2 text-brand-dark/75 rounded-lg text-xs font-medium flex items-center justify-center gap-1 hover:bg-brand-surface-soft/60 transition-colors duration-500">
+        <button
+          type="button"
+          className="px-4 py-1.5 bg-white border border-brand-gray-2 text-brand-dark/75 rounded-lg text-xs font-medium flex items-center justify-center gap-1 hover:bg-brand-surface-soft/60 transition-colors duration-500"
+        >
           View details
           <ArrowRight size={12} strokeWidth={1.7} />
         </button>

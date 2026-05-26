@@ -93,6 +93,347 @@ export const interestPills = [
   { key: "arabic", label: "Arabic Language", accent: "pink", icon: "users" },
 ];
 
+/** Mock calendar anchor — align hero “Today” with this date */
+export const LIVE_CLASSES_REFERENCE_DATE = "2026-05-27";
+
+const TEACHER_AVATARS = {
+  abdullah:
+    "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=200&h=200&fit=crop&crop=faces",
+  salim:
+    "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&crop=faces",
+  nasser:
+    "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop&crop=faces",
+  mariam:
+    "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop&crop=faces",
+  fatima:
+    "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&h=200&fit=crop&crop=faces",
+};
+
+/** All scheduled live sessions (filter with helpers below) */
+export const liveClassSessions = [
+  {
+    id: "kahf-today",
+    title: "Qur'an — Surah Al-Kahf",
+    titleAr: "القرآن — سورة الكهف",
+    category: "QUR'AN",
+    desc: "Weekly tafsir on the lessons and protections in Surah Al-Kahf.",
+    teacher: "Ustadh Abdullah",
+    teacherAr: "الأستاذ عبدالله",
+    teacherRole: "Qur'an Teacher",
+    teacherRoleAr: "معلم القرآن",
+    teacherAvatar: TEACHER_AVATARS.abdullah,
+    scheduledDate: "2026-05-27",
+    date: "Today",
+    dateAr: "اليوم",
+    dateLong: "Wednesday, May 27, 2026",
+    time: "07:30 PM",
+    accent: "green",
+    studentsJoining: 128,
+    isLive: true,
+    isHero: true,
+    canJoin: true,
+  },
+  {
+    id: "tajweed-today",
+    title: "Tajweed — Makharij Review",
+    titleAr: "التجويد — مراجعة المخارج",
+    category: "QUR'AN",
+    teacher: "Ustadha Fatima",
+    teacherAr: "الأستاذة فاطمة",
+    teacherRole: "Tajweed Teacher",
+    teacherAvatar: TEACHER_AVATARS.fatima,
+    scheduledDate: "2026-05-27",
+    date: "Today",
+    dateAr: "اليوم",
+    dateLong: "Wednesday, May 27, 2026",
+    time: "04:30 PM",
+    accent: "green",
+    studentsJoining: 64,
+    isLive: false,
+    canJoin: true,
+  },
+  {
+    id: "new-muslim-today",
+    title: "New Muslim — Open Q&A",
+    titleAr: "المسلم الجديد — أسئلة وأجوبة",
+    category: "SUPPORT",
+    teacher: "Ustadha Mariam",
+    teacherAr: "الأستاذة مريم",
+    teacherRole: "Student Support",
+    teacherAvatar: TEACHER_AVATARS.mariam,
+    scheduledDate: "2026-05-27",
+    date: "Today",
+    dateAr: "اليوم",
+    dateLong: "Wednesday, May 27, 2026",
+    time: "08:45 PM",
+    accent: "peach",
+    studentsJoining: 41,
+    isLive: false,
+    canJoin: true,
+  },
+  {
+    id: "yasin-tomorrow",
+    title: "Qur'an — Surah Yasin",
+    titleAr: "القرآن — سورة يس",
+    category: "QUR'AN",
+    teacher: "Ustadh Abdullah",
+    teacherAr: "الأستاذ عبدالله",
+    teacherRole: "Qur'an Teacher",
+    teacherAvatar: TEACHER_AVATARS.abdullah,
+    scheduledDate: "2026-05-28",
+    date: "Tomorrow",
+    dateAr: "غداً",
+    dateLong: "Thursday, May 28, 2026",
+    time: "06:00 PM",
+    accent: "green",
+    studentsJoining: 92,
+    canJoin: true,
+  },
+  {
+    id: "arabic-beginners",
+    title: "Arabic — Reading Foundations",
+    titleAr: "العربية — أساسيات القراءة",
+    category: "ARABIC",
+    teacher: "Ustadha Fatima",
+    teacherAr: "الأستاذة فاطمة",
+    teacherRole: "Arabic Teacher",
+    teacherAvatar: TEACHER_AVATARS.fatima,
+    scheduledDate: "2026-05-28",
+    date: "Tomorrow",
+    dateAr: "غداً",
+    dateLong: "Thursday, May 28, 2026",
+    time: "05:15 PM",
+    accent: "blue",
+    studentsJoining: 55,
+    canJoin: false,
+  },
+  {
+    id: "hadith-sincerity",
+    title: "Hadith — On Sincerity",
+    titleAr: "الحديث — في الإخلاص",
+    category: "HADITH",
+    teacher: "Ustadh Salim Al-Harthi",
+    teacherAr: "الأستاذ سالم الحارثي",
+    teacherRole: "Hadith Teacher",
+    teacherAvatar: TEACHER_AVATARS.salim,
+    scheduledDate: "2026-05-29",
+    date: "Thu, May 29",
+    dateAr: "الخميس ٢٩ مايو",
+    dateLong: "Thursday, May 29, 2026",
+    time: "08:00 PM",
+    accent: "blue",
+    studentsJoining: 73,
+    canJoin: false,
+  },
+  {
+    id: "aqeedah-oneness",
+    title: "Aqeedah — The Oneness of Allah",
+    titleAr: "العقيدة — توحيد الله",
+    category: "AQEEDAH",
+    teacher: "Ustadh Nasser Al-Mamari",
+    teacherAr: "الأستاذ ناصر المعمري",
+    teacherRole: "Aqeedah Teacher",
+    teacherAvatar: TEACHER_AVATARS.nasser,
+    scheduledDate: "2026-05-30",
+    date: "Fri, May 30",
+    dateAr: "الجمعة ٣٠ مايو",
+    dateLong: "Friday, May 30, 2026",
+    time: "07:30 PM",
+    accent: "pink",
+    studentsJoining: 88,
+    canJoin: false,
+  },
+  {
+    id: "manners-respect",
+    title: "Manners — Honoring Elders",
+    titleAr: "الآداب — احترام الكبار",
+    category: "MANNERS",
+    teacher: "Ustadha Mariam",
+    teacherAr: "الأستاذة مريم",
+    teacherRole: "Islamic Studies",
+    teacherAvatar: TEACHER_AVATARS.mariam,
+    scheduledDate: "2026-05-31",
+    date: "Sat, May 31",
+    dateAr: "السبت ٣١ مايو",
+    dateLong: "Saturday, May 31, 2026",
+    time: "05:00 PM",
+    accent: "peach",
+    studentsJoining: 47,
+    canJoin: false,
+  },
+  {
+    id: "seerah-early",
+    title: "Seerah — Early Makkah",
+    titleAr: "السيرة — مكة المكرمة",
+    category: "SEERAH",
+    teacher: "Ustadh Salim Al-Harthi",
+    teacherAr: "الأستاذ سالم الحارثي",
+    teacherRole: "Seerah Teacher",
+    teacherAvatar: TEACHER_AVATARS.salim,
+    scheduledDate: "2026-06-01",
+    date: "Sun, Jun 1",
+    dateAr: "الأحد ١ يونيو",
+    dateLong: "Sunday, June 1, 2026",
+    time: "07:00 PM",
+    accent: "blue",
+    studentsJoining: 102,
+    canJoin: false,
+  },
+  {
+    id: "ikhlas-memorization",
+    title: "Memorization — Surah Al-Ikhlas",
+    titleAr: "الحفظ — سورة الإخلاص",
+    category: "QUR'AN",
+    teacher: "Ustadh Abdullah",
+    teacherAr: "الأستاذ عبدالله",
+    teacherRole: "Qur'an Teacher",
+    teacherAvatar: TEACHER_AVATARS.abdullah,
+    scheduledDate: "2026-06-02",
+    date: "Mon, Jun 2",
+    dateAr: "الاثنين ٢ يونيو",
+    dateLong: "Monday, June 2, 2026",
+    time: "06:30 PM",
+    accent: "green",
+    studentsJoining: 36,
+    canJoin: false,
+  },
+  {
+    id: "values-trust",
+    title: "Values — Trust in Allah",
+    titleAr: "القيم — التوكل على الله",
+    category: "VALUES",
+    teacher: "Ustadh Nasser Al-Mamari",
+    teacherAr: "الأستاذ ناصر المعمري",
+    teacherRole: "Islamic Studies",
+    teacherAvatar: TEACHER_AVATARS.nasser,
+    scheduledDate: "2026-06-03",
+    date: "Tue, Jun 3",
+    dateAr: "الثلاثاء ٣ يونيو",
+    dateLong: "Tuesday, June 3, 2026",
+    time: "08:15 PM",
+    accent: "pink",
+    studentsJoining: 58,
+    canJoin: false,
+  },
+  {
+    id: "dua-workshop",
+    title: "Workshop — Daily Adhkar",
+    titleAr: "ورشة — الأذكار اليومية",
+    category: "PRACTICE",
+    teacher: "Ustadha Mariam",
+    teacherAr: "الأستاذة مريم",
+    teacherRole: "Spiritual Development",
+    teacherAvatar: TEACHER_AVATARS.mariam,
+    scheduledDate: "2026-06-05",
+    date: "Thu, Jun 5",
+    dateAr: "الخميس ٥ يونيو",
+    dateLong: "Thursday, June 5, 2026",
+    time: "07:45 PM",
+    accent: "peach",
+    studentsJoining: 71,
+    canJoin: false,
+  },
+  {
+    id: "ramadan-prep",
+    title: "Community — Family Learning Circle",
+    titleAr: "المجتمع — حلقة تعلم عائلية",
+    category: "COMMUNITY",
+    teacher: "Ustadha Fatima",
+    teacherAr: "الأستاذة فاطمة",
+    teacherRole: "Community Lead",
+    teacherAvatar: TEACHER_AVATARS.fatima,
+    scheduledDate: "2026-06-10",
+    date: "Tue, Jun 10",
+    dateAr: "الثلاثاء ١٠ يونيو",
+    dateLong: "Tuesday, June 10, 2026",
+    time: "06:00 PM",
+    accent: "green",
+    studentsJoining: 29,
+    canJoin: false,
+  },
+];
+
+export const LIVE_CLASS_FILTERS = [
+  { key: "all", label: "All Classes" },
+  { key: "today", label: "Today" },
+  { key: "thisWeek", label: "This Week" },
+  { key: "next7Days", label: "Next 7 Days" },
+];
+
+function parseSessionDate(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function getReferenceDate() {
+  return parseSessionDate(LIVE_CLASSES_REFERENCE_DATE);
+}
+
+function isSameCalendarDay(a, b) {
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  );
+}
+
+/** Week starts Sunday (matches typical Gulf calendar widgets) */
+function isInThisWeek(date, ref) {
+  const start = new Date(ref);
+  start.setDate(ref.getDate() - ref.getDay());
+  start.setHours(0, 0, 0, 0);
+  const end = new Date(start);
+  end.setDate(start.getDate() + 6);
+  end.setHours(23, 59, 59, 999);
+  return date >= start && date <= end;
+}
+
+function isInNext7Days(date, ref) {
+  const start = new Date(ref);
+  start.setHours(0, 0, 0, 0);
+  const end = new Date(ref);
+  end.setDate(ref.getDate() + 7);
+  end.setHours(23, 59, 59, 999);
+  return date >= start && date <= end;
+}
+
+function compareSessions(a, b) {
+  const dateCmp = a.scheduledDate.localeCompare(b.scheduledDate);
+  if (dateCmp !== 0) return dateCmp;
+  return a.time.localeCompare(b.time);
+}
+
+export function filterLiveClassSessions(filterKey) {
+  const ref = getReferenceDate();
+  return liveClassSessions
+    .filter((session) => {
+      const d = parseSessionDate(session.scheduledDate);
+      if (filterKey === "today") return isSameCalendarDay(d, ref);
+      if (filterKey === "thisWeek") return isInThisWeek(d, ref);
+      if (filterKey === "next7Days") return isInNext7Days(d, ref);
+      return true;
+    })
+    .sort(compareSessions);
+}
+
+export function getHeroLiveClass(filterKey) {
+  if (filterKey !== "all" && filterKey !== "today") return null;
+  const hero = liveClassSessions.find((s) => s.isHero);
+  if (!hero) return null;
+  const ref = getReferenceDate();
+  const heroDate = parseSessionDate(hero.scheduledDate);
+  if (filterKey === "today" && !isSameCalendarDay(heroDate, ref)) return null;
+  return hero;
+}
+
+export function getListedLiveClasses(filterKey) {
+  const hero = getHeroLiveClass(filterKey);
+  const filtered = filterLiveClassSessions(filterKey);
+  if (!hero) return filtered;
+  return filtered.filter((s) => s.id !== hero.id);
+}
+
+/** Dashboard hero card (today's featured live class) */
 export const liveClass = {
   title: "Tafsir Surah Al-Kahf",
   titleAr: "تفسير سورة الكهف",
@@ -104,8 +445,7 @@ export const liveClass = {
   teacherAr: "الأستاذ عبدالله",
   teacherRole: "Qur'an Teacher",
   teacherRoleAr: "معلم القرآن",
-  teacherAvatar:
-    "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=200&h=200&fit=crop&crop=faces",
+  teacherAvatar: TEACHER_AVATARS.abdullah,
   time: "07:30 PM",
   date: "Today",
   liveInMinutes: 45,
@@ -239,60 +579,8 @@ export const verseOptions = [
   { id: "d", text: "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ" },
 ];
 
-export const upcomingClasses = [
-  {
-    id: "yasin",
-    title: "Qur'an - Surah Yasin",
-    titleAr: "القرآن - سورة يس",
-    teacher: "Ustadh Abdullah",
-    teacherAr: "الأستاذ عبدالله",
-    date: "Tomorrow",
-    dateAr: "غداً",
-    dateLong: "May 26, 2026",
-    time: "06:00 PM",
-    accent: "green",
-    canJoin: true,
-  },
-  {
-    id: "hadith-sincerity",
-    title: "Hadith - On Sincerity",
-    titleAr: "الحديث - في الإخلاص",
-    teacher: "Ustadh Salim Al-Harthi",
-    teacherAr: "الأستاذ سالم الحارثي",
-    date: "May 27, 2026",
-    dateAr: "٢٧ مايو ٢٠٢٦",
-    dateLong: "Wednesday",
-    time: "08:00 PM",
-    accent: "blue",
-    canJoin: false,
-  },
-  {
-    id: "aqeedah-oneness",
-    title: "Aqeedah - The Oneness of Allah",
-    titleAr: "العقيدة - توحيد الله",
-    teacher: "Ustadh Nasser Al-Mamari",
-    teacherAr: "الأستاذ ناصر المعمري",
-    date: "May 28, 2026",
-    dateAr: "٢٨ مايو ٢٠٢٦",
-    dateLong: "Thursday",
-    time: "07:30 PM",
-    accent: "pink",
-    canJoin: false,
-  },
-  {
-    id: "manners-respect",
-    title: "Manners - Honoring Elders",
-    titleAr: "الآداب - احترام الكبار",
-    teacher: "Ustadha Mariam",
-    teacherAr: "الأستاذة مريم",
-    date: "May 30, 2026",
-    dateAr: "٣٠ مايو ٢٠٢٦",
-    dateLong: "Saturday",
-    time: "05:00 PM",
-    accent: "peach",
-    canJoin: false,
-  },
-];
+/** @deprecated Use getListedLiveClasses('all') — kept for any legacy imports */
+export const upcomingClasses = getListedLiveClasses("all");
 
 export const profileStats = {
   lessonsCompleted: { value: 49, total: 72, percent: 68 },

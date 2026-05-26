@@ -1,7 +1,11 @@
 /* =========================================================
-   Desktop-only styles (≥768px)
+   Desktop scale (≥768px) — 20% more compact than default 16px base
    Scoped via .viewport-desktop on <html>
    ========================================================= */
+
+.viewport-desktop {
+  font-size: 12.8px; /* 16px × 0.8 — scales rem-based Tailwind spacing & type */
+}
 
 .viewport-desktop .mobile-bottom-nav {
   display: none !important;
@@ -12,9 +16,174 @@
 }
 
 .viewport-desktop .login-card-desktop:hover {
-  transform: translateY(-4px);
+  transform: translateY(-3.2px);
 }
 
 .viewport-desktop .waveform-mobile-compact {
   display: none;
+}
+
+/* --- Fixed px typography (Tailwind arbitrary classes) --- */
+.viewport-desktop .text-\[15px\] {
+  font-size: 12px;
+}
+
+.viewport-desktop .text-\[18px\] {
+  font-size: 14.4px;
+}
+
+.viewport-desktop .text-\[22px\] {
+  font-size: 17.6px;
+}
+
+.viewport-desktop .text-\[11px\] {
+  font-size: 8.8px;
+}
+
+.viewport-desktop .text-\[10px\] {
+  font-size: 8px;
+}
+
+.viewport-desktop .text-\[9px\] {
+  font-size: 7.2px;
+}
+
+/* --- Fixed px layout widths / heights --- */
+.viewport-desktop .max-w-\[1440px\] {
+  max-width: 1152px;
+}
+
+.viewport-desktop .max-w-\[1400px\] {
+  max-width: 1120px;
+}
+
+.viewport-desktop .max-w-\[1280px\] {
+  max-width: 1024px;
+}
+
+.viewport-desktop .max-w-\[1200px\] {
+  max-width: 960px;
+}
+
+.viewport-desktop .max-w-\[1040px\] {
+  max-width: 832px;
+}
+
+.viewport-desktop .max-w-\[620px\] {
+  max-width: 496px;
+}
+
+.viewport-desktop .max-w-\[560px\] {
+  max-width: 448px;
+}
+
+.viewport-desktop .max-w-\[420px\] {
+  max-width: 336px;
+}
+
+.viewport-desktop .max-w-\[240px\] {
+  max-width: 192px;
+}
+
+.viewport-desktop .h-\[72px\] {
+  height: 57.6px;
+}
+
+.viewport-desktop .min-h-\[140px\] {
+  min-height: 112px;
+}
+
+/* --- Lucide / inline SVG icons (attribute sizes ×0.8) --- */
+.viewport-desktop svg[width="36"] {
+  width: 28.8px !important;
+  height: 28.8px !important;
+}
+
+.viewport-desktop svg[width="44"] {
+  width: 35.2px !important;
+  height: 35.2px !important;
+}
+
+.viewport-desktop svg[width="52"] {
+  width: 41.6px !important;
+  height: 41.6px !important;
+}
+
+.viewport-desktop svg[width="32"] {
+  width: 25.6px !important;
+  height: 25.6px !important;
+}
+
+.viewport-desktop svg[width="28"] {
+  width: 22.4px !important;
+  height: 22.4px !important;
+}
+
+.viewport-desktop svg[width="22"] {
+  width: 17.6px !important;
+  height: 17.6px !important;
+}
+
+.viewport-desktop svg[width="20"] {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+.viewport-desktop svg[width="18"] {
+  width: 14.4px !important;
+  height: 14.4px !important;
+}
+
+.viewport-desktop svg[width="17"] {
+  width: 13.6px !important;
+  height: 13.6px !important;
+}
+
+.viewport-desktop svg[width="16"] {
+  width: 12.8px !important;
+  height: 12.8px !important;
+}
+
+.viewport-desktop svg[width="15"] {
+  width: 12px !important;
+  height: 12px !important;
+}
+
+.viewport-desktop svg[width="14"] {
+  width: 11.2px !important;
+  height: 11.2px !important;
+}
+
+/* --- Shared components (em/rem — tuned for 12.8px root) --- */
+.viewport-desktop .btn-pill {
+  font-size: 0.875rem;
+  padding: 0.45em 1.1em;
+}
+
+.viewport-desktop .btn-pill .pill-icon {
+  width: 2.2em;
+  height: 2.2em;
+}
+
+.viewport-desktop .input-soft {
+  font-size: 0.875rem;
+  padding: 0.75em 1em;
+}
+
+.viewport-desktop .field-with-icon .input-soft {
+  padding-inline-start: 2.75rem;
+}
+
+.viewport-desktop .field-with-icon select.input-soft {
+  padding-inline-end: 2.5rem;
+}
+
+.viewport-desktop .otp-box {
+  width: 2.8rem;
+  height: 3.2rem;
+  font-size: 1.4rem;
+}
+
+.viewport-desktop .otp-row {
+  gap: 0.4rem;
 }

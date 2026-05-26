@@ -152,7 +152,7 @@ The UI uses **separate mobile and desktop components**, not a single tree with `
 | Global compact / desktop rules | `frontend/src/styles/mobile.css`, `desktop.css` |
 
 **Mobile (≤767px):** compact type, tighter gutters, 48px header, bottom tab bar on main app routes.  
-**Desktop (≥768px):** wider layout, hover states, no bottom tab bar.
+**Desktop (≥768px):** ~20% denser scale via `desktop.css` (12.8px root, scaled px tokens), hover states, no bottom tab bar.
 
 Test mobile in DevTools with **iPhone SE** (375×667) or a viewport under 768px wide.
 

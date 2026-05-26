@@ -244,6 +244,39 @@
     background-color: #fff;
   }
 
+  /* Input with leading (and optional trailing) icon */
+  .field-with-icon .field-icon-slot {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 2.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    color: #BABCC5;
+  }
+
+  .field-with-icon .field-caret-slot {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    color: #BABCC5;
+  }
+
+  .field-with-icon .input-soft {
+    padding-inline-start: 2.75rem;
+  }
+
+  .field-with-icon select.input-soft {
+    padding-inline-end: 2.5rem;
+  }
+
   /* Cards */
   .card-surface {
     background-color: #fff;

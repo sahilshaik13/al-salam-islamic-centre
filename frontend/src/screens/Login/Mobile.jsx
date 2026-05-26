@@ -33,8 +33,8 @@ export default function LoginMobile() {
 
           <section className="px-3 py-3">
             <label className="block m-text-body font-semibold text-brand-dark mb-1.5">{t("phoneNumber")}</label>
-            <div className="phone-input-row flex rounded-[0.85em] border border-brand-form-border bg-white overflow-hidden focus-within:border-brand-green">
-              <button type="button" className="country-btn flex items-center gap-2 px-3 bg-gray-50 text-brand-dark text-sm font-medium" data-testid="country-code-btn">
+            <div className="phone-input-row flex flex-row rounded-[0.85em] border border-brand-form-border bg-white overflow-hidden focus-within:border-brand-green">
+              <button type="button" className="country-btn flex items-center gap-1.5 shrink-0 px-2.5 bg-gray-50 border-e border-brand-form-border text-brand-dark text-sm font-medium" data-testid="country-code-btn">
                 <span className="inline-flex w-6 h-4 rounded-sm overflow-hidden shrink-0 ring-1 ring-black/5">
                   <span className="w-1/3 bg-white" /><span className="w-1/3 bg-[#D81E1E]" /><span className="w-1/3 bg-[#157A3D]" />
                 </span>
@@ -47,19 +47,19 @@ export default function LoginMobile() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder={t("phonePlaceholder")}
-                className="w-full px-3 py-3 bg-transparent text-brand-dark placeholder:text-brand-form-border focus:outline-none"
+                className="flex-1 min-w-0 px-3 py-3 bg-transparent text-brand-dark placeholder:text-brand-form-border focus:outline-none"
               />
             </div>
             <p className="text-xs text-brand-dark/60 mt-2">
               {t("weSendCode")} <span className="text-brand-dark font-bold">WhatsApp</span>
             </p>
-            <button type="button" data-testid="continue-whatsapp-btn" onClick={() => navigate("/otp")} className="btn-pill green w-full mt-3 m-btn-compact">
-              <MessageCircle size={15} strokeWidth={1.6} /> Continue with WhatsApp
+            <button type="button" data-testid="continue-whatsapp-btn" onClick={() => navigate("/otp")} className="btn-pill green w-full mt-3">
+              <MessageCircle size={16} strokeWidth={1.7} /> Continue with WhatsApp
             </button>
             <div className="my-3 flex items-center gap-2">
               <div className="flex-1 h-px bg-brand-form-border/40" /><span className="m-text-caption text-brand-dark/50">{t("or")}</span><div className="flex-1 h-px bg-brand-form-border/40" />
             </div>
-            <button type="button" data-testid="use-access-code-btn" onClick={() => navigate("/access-code")} className="btn-pill ghost w-full m-btn-compact">
+            <button type="button" data-testid="use-access-code-btn" onClick={() => navigate("/access-code")} className="btn-pill ghost w-full">
               <Key size={14} strokeWidth={1.6} /> Use temporary access code
             </button>
             <div className="mt-3 flex items-start gap-1.5">

@@ -66,24 +66,24 @@ export default function OnboardingDesktop() {
 
             <div className="grid grid-cols-2 gap-x-8 gap-y-8 mb-10">
               <Field label="Preferred language" icon={Globe}>
-                <select data-testid="lang-select" defaultValue="English" className="input-soft ps-10 text-sm appearance-none">
+                <select data-testid="lang-select" defaultValue="English" className="input-soft text-sm appearance-none">
                   <option>English</option>
                   <option>Arabic</option>
                 </select>
                 <ChevronCaret />
               </Field>
               <Field label="Student name" icon={User}>
-                <input type="text" data-testid="name-input" defaultValue={user.name} placeholder="Enter your full name" className="input-soft ps-10 text-sm" />
+                <input type="text" data-testid="name-input" defaultValue={user.name} placeholder="Enter your full name" className="input-soft text-sm" />
               </Field>
               <Field label="Gender" icon={User} helper="This helps us recommend gender-appropriate content.">
-                <select data-testid="gender-select" defaultValue="Male" className="input-soft ps-10 text-sm appearance-none">
+                <select data-testid="gender-select" defaultValue="Male" className="input-soft text-sm appearance-none">
                   <option>Male</option>
                   <option>Female</option>
                 </select>
                 <ChevronCaret />
               </Field>
               <Field label="Current level" icon={GraduationCap} helper="Choose the level that best describes you.">
-                <select data-testid="level-select" defaultValue="" className="input-soft ps-10 text-sm appearance-none text-brand-form-border">
+                <select data-testid="level-select" defaultValue="" className="input-soft text-sm appearance-none text-brand-form-border">
                   <option value="" disabled>Select your level</option>
                   <option>Beginner</option>
                   <option>Intermediate</option>
@@ -179,10 +179,10 @@ function Step({ state, label }) {
 
 function Field({ label, icon: Icon, helper, children }) {
   return (
-    <div className="group">
+    <div className="group field-with-icon">
       <label className="block text-[15px] font-semibold text-brand-dark mb-2">{label}</label>
       <div className="relative">
-        <span className="absolute inset-y-0 start-0 ps-3 flex items-center text-brand-form-border pointer-events-none">
+        <span className="field-icon-slot" aria-hidden="true">
           <Icon size={18} strokeWidth={1.6} />
         </span>
         {children}
@@ -194,7 +194,7 @@ function Field({ label, icon: Icon, helper, children }) {
 
 function ChevronCaret() {
   return (
-    <span className="absolute inset-y-0 end-0 pe-3 flex items-center text-brand-form-border pointer-events-none">
+    <span className="field-caret-slot" aria-hidden="true">
       <ChevronDown size={16} strokeWidth={1.8} />
     </span>
   );
