@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-route
 import { Toaster } from "sonner";
 import { AppProvider } from "@/context/AppContext";
 import PageTransition from "@/components/PageTransition";
+import MobileBottomNav from "@/components/MobileBottomNav";
 
 import Login from "@/screens/Login";
 import OtpVerification from "@/screens/OtpVerification";
@@ -25,6 +26,16 @@ function ScrollToTopOnRouteChange() {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [location.pathname]);
   return null;
+}
+
+/* Show bottom nav only on authed routes (dashboard, courses, lessons, profile) */
+function ConditionalBottomNav() {
+  const location = useLocation();
+  const path = location.pathname;
+  const authedPrefixes = ["/dashboard", "/my-courses", "/course", "/live-classes", "/profile"];
+  const show = authedPrefixes.some((p) => path === p || path.startsWith(p + "/") || path === p);
+  if (!show) return null;
+  return <MobileBottomNav />;
 }
 
 /* Wrap an element so each route transition animates on mount. */
@@ -53,6 +64,7 @@ function App() {
             <Route path="/profile" element={T(<Profile />)} />
             <Route path="*" element={<Navigate to="/login" replace />} />
           </Routes>
+          <ConditionalBottomNav />
         </BrowserRouter>
         <Toaster position="top-center" richColors />
       </div>

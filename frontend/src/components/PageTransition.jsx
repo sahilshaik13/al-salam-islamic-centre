@@ -1,48 +1,37 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 /**
- * PageTransition — wraps every routed screen and animates it on route change.
+ * PageTransition — animates every routed screen on mount.
  *
- * Direction logic uses the navigation flow spec:
- *  - Forward links (push)        → slide in from the right
- *  - Backward links (push_back)  → slide in from the left
- *
- * We maintain a small history stack of visited paths. If the new path is
- * already in the stack we treat it as a "back" navigation.
+ * Direction calculated synchronously during render (using a ref-based
+ * history stack) so the correct animation class is applied on first paint.
+ * The history mutation is committed in useEffect (after paint) to keep
+ * the render pure for React's reconciliation.
  */
-const FORWARD_ANIM = "page-slide-in";
-const BACK_ANIM = "page-slide-in-back";
-
 export default function PageTransition({ children }) {
   const location = useLocation();
   const historyRef = useRef([]);
-  const [anim, setAnim] = useState(FORWARD_ANIM);
-  const [pathKey, setPathKey] = useState(location.pathname);
+  const stack = historyRef.current;
+  const current = location.pathname;
+  const lastIdx = stack.lastIndexOf(current);
+  const isBack = lastIdx >= 0 && lastIdx < stack.length - 1;
+  const direction = isBack ? "back" : "forward";
 
   useEffect(() => {
-    const stack = historyRef.current;
-    const current = location.pathname;
-    const lastIdx = stack.lastIndexOf(current);
-    if (lastIdx >= 0 && lastIdx < stack.length - 1) {
-      // Already visited — treat as back
+    if (isBack) {
       historyRef.current = stack.slice(0, lastIdx + 1);
-      setAnim(BACK_ANIM);
-    } else {
+    } else if (lastIdx === -1) {
       historyRef.current = [...stack, current];
-      setAnim(FORWARD_ANIM);
     }
-    setPathKey(current + "-" + Date.now());
-  }, [location.pathname]);
+    // If lastIdx === stack.length - 1 (same path), do nothing.
+  }, [current, isBack, lastIdx, stack]);
 
   return (
     <div
-      key={pathKey}
-      style={{
-        animation: `${anim} 1.1s cubic-bezier(0.16, 1, 0.3, 1) both`,
-        minHeight: "100vh",
-        willChange: "transform, opacity",
-      }}
+      key={current}
+      data-direction={direction}
+      className="page-transition"
     >
       {children}
     </div>

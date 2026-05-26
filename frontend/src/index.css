@@ -23,14 +23,12 @@
   100% { opacity: 1; transform: translateX(0); }
 }
 @keyframes page-slide-in {
-  0% { opacity: 0; transform: translateX(60px); filter: blur(3px); }
-  50% { opacity: 0.85; filter: blur(1px); }
-  100% { opacity: 1; transform: translateX(0); filter: blur(0); }
+  0% { opacity: 0; transform: translate3d(40px, 0, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes page-slide-in-back {
-  0% { opacity: 0; transform: translateX(-60px); filter: blur(3px); }
-  50% { opacity: 0.85; filter: blur(1px); }
-  100% { opacity: 1; transform: translateX(0); filter: blur(0); }
+  0% { opacity: 0; transform: translate3d(-40px, 0, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes pulse-soft {
   0%, 100% { opacity: 1; }
@@ -74,6 +72,11 @@
     scroll-behavior: smooth;
   }
 
+  html, body {
+    overflow-x: hidden;
+    overscroll-behavior-x: none;
+  }
+
   body {
     margin: 0;
     background-color: #faf9fb;
@@ -83,6 +86,22 @@
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Page transition wrapper */
+  .page-transition {
+    min-height: 100vh;
+    will-change: transform, opacity;
+    animation: page-slide-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transform-origin: center top;
+  }
+  .page-transition[data-direction="back"] {
+    animation-name: page-slide-in-back;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .page-transition {
+      animation: none !important;
+    }
   }
 
   /* RTL handling for Arabic */
@@ -360,6 +379,52 @@
     border-radius: 0 100% 0 100%;
     display: inline-block;
     transform: rotate(-45deg);
+  }
+
+  /* Mobile bottom nav */
+  .mobile-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    border-top: 1px solid rgba(186, 188, 197, 0.22);
+    padding: 0.5em max(0.75em, env(safe-area-inset-left)) calc(0.45em + env(safe-area-inset-bottom)) max(0.75em, env(safe-area-inset-right));
+    display: none;
+  }
+  @media (max-width: 767px) {
+    .mobile-bottom-nav { display: flex; }
+    /* Add bottom padding to authed pages so nav bar doesn't overlap content */
+    body.has-bottom-nav { padding-bottom: 72px; }
+  }
+}
+
+/* =========================================================
+   Small-screen tweaks (iPhone SE down to 360px)
+   ========================================================= */
+@media (max-width: 480px) {
+  .otp-box {
+    width: 2.5rem !important;
+    height: 3.25rem !important;
+    font-size: 1.35rem !important;
+  }
+  .display-title,
+  .font-display {
+    letter-spacing: -0.01em;
+  }
+  .btn-pill {
+    font-size: 0.95rem;
+    padding: 0.5em 1.2em;
+  }
+  .card-surface,
+  .book-card {
+    padding: 1.25em;
+  }
+  .page-transition {
+    animation-duration: 0.45s;
   }
 }
 
