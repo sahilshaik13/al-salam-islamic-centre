@@ -110,15 +110,16 @@ export default function LiveClasses() {
                 </div>
 
                 <div className="flex flex-col gap-3 justify-start md:justify-center">
-                  <button className="btn-pill green py-3 text-[15px]">
+                  <button data-testid="hero-join-class-btn" className="w-full py-3 px-4 bg-[#DAECB8] hover:bg-[#FAD8DF] text-brand-dark rounded-xl font-medium flex items-center justify-center gap-2 transition-all duration-700 ease">
                     Join class
+                    <ArrowRight size={15} strokeWidth={1.8} />
                   </button>
-                  <button className="btn-pill ghost py-3 text-[15px]">
+                  <button className="w-full py-3 px-4 bg-white border border-brand-gray-2 hover:bg-brand-surface-soft/60 text-brand-dark rounded-xl font-medium flex items-center justify-center gap-2 transition-colors duration-500">
                     <Calendar size={15} strokeWidth={1.6} />
                     Add to calendar
                   </button>
-                  <button className="btn-pill ghost py-3 text-[15px] !justify-between">
-                    <span>View class details</span>
+                  <button className="w-full py-3 px-4 bg-white border border-brand-gray-2 hover:bg-brand-surface-soft/60 text-brand-dark rounded-xl font-medium flex items-center justify-center gap-2 transition-colors duration-500">
+                    View class details
                     <ArrowRight size={15} strokeWidth={1.7} />
                   </button>
                 </div>
@@ -195,12 +196,14 @@ function UpcomingItem({ u }) {
       </div>
       <div className="flex flex-col gap-2 w-full md:w-auto">
         <button
-          className={`btn-pill green !py-1.5 !px-4 text-xs ${u.canJoin ? "" : "opacity-50 cursor-not-allowed"}`}
+          className={`px-4 py-1.5 bg-[#DAECB8] text-brand-dark rounded-lg text-xs font-medium flex items-center justify-center gap-1 transition-all duration-500 ${
+            u.canJoin ? "hover:bg-[#FAD8DF]" : "opacity-60 cursor-not-allowed"
+          }`}
         >
           Join class
-          <ArrowRight size={12} strokeWidth={1.7} />
+          <ArrowRight size={12} strokeWidth={1.8} />
         </button>
-        <button className="btn-pill ghost !py-1.5 !px-4 text-xs">
+        <button className="px-4 py-1.5 bg-white border border-brand-gray-2 text-brand-dark/75 rounded-lg text-xs font-medium flex items-center justify-center gap-1 hover:bg-brand-surface-soft/60 transition-colors duration-500">
           View details
           <ArrowRight size={12} strokeWidth={1.7} />
         </button>
