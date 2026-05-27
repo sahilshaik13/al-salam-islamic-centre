@@ -3,7 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { PlayCircle, BookOpen, Heart, ArrowLeft } from "lucide-react";
 import DashboardHeader from "@/components/DashboardHeader";
 import { useApp } from "@/context/AppContext";
-import { communities } from "@/data/mockData";
+import { useProgress } from "@/context/ProgressContext";
+import { communities, courseModules as courseModulesData } from "@/data/mockData";
+import { pickLocalized } from "@/lib/i18n";
 
 const accents = {
   green: { bg: "bg-brand-green", iconBg: "bg-brand-green", btn: "btn-pill green", barFill: "bg-brand-green" },
@@ -12,8 +14,17 @@ const accents = {
   peach: { bg: "bg-brand-peach", iconBg: "bg-brand-peach", btn: "btn-pill peach", barFill: "bg-brand-peach" },
 };
 
+function localizeContinueTitle(next, lang) {
+  if (!next?.id) return "";
+  const lesson = courseModulesData
+    .flatMap((m) => m.lessons)
+    .find((l) => l.id === next.id || l.assessmentId === next.id);
+  return lesson ? pickLocalized(lesson, "title", lang) : next.title;
+}
+
 export default function MyCoursesDesktop() {
-  const { isRTL } = useApp();
+  const { t, l, lang, isRTL } = useApp();
+  const { getCourseProgress, getContinueTarget } = useProgress();
   const navigate = useNavigate();
 
   return (
@@ -22,22 +33,23 @@ export default function MyCoursesDesktop() {
 
       <main className="flex-grow max-w-[1400px] mx-auto w-full px-10 py-16">
         <div className="flex flex-row items-end justify-between gap-4 mb-12">
-          <h1 className="font-display text-5xl text-brand-dark leading-tight">
-            Qur'an Community: My Courses
-          </h1>
+          <h1 className="font-display text-5xl text-brand-dark leading-tight">{t("myCoursesTitle")}</h1>
           <button
             data-testid="back-to-dashboard-link"
             onClick={() => navigate("/dashboard")}
             className="btn-pill ghost px-5 py-2 text-sm"
           >
             {isRTL ? <ArrowLeft size={14} className="rotate-180" /> : <ArrowLeft size={14} />}
-            Back to dashboard
+            {t("backDashboard")}
           </button>
         </div>
 
         <div className="grid grid-cols-2 gap-7 stagger">
           {communities.map((c) => {
             const a = accents[c.accent];
+            const progress = getCourseProgress(c.id);
+            const next = getContinueTarget(c.id);
+            const nextTitle = localizeContinueTitle(next, lang);
             return (
               <article
                 key={c.id}
@@ -58,25 +70,26 @@ export default function MyCoursesDesktop() {
                     <span className={`inline-block px-3 py-1 ${a.iconBg} text-brand-dark text-[10px] font-bold uppercase tracking-wider rounded-full mb-3`}>
                       {c.category}
                     </span>
-                    <h4 className="text-2xl font-bold text-brand-dark leading-tight">{c.title}</h4>
-                    <p className="text-base text-brand-dark/75 mt-2">{c.subtitle}</p>
+                    <h4 className="text-2xl font-bold text-brand-dark leading-tight">{l(c, "title")}</h4>
+                    <p className="text-base text-brand-dark/75 mt-2">{l(c, "subtitle")}</p>
+                    <p className="text-sm text-brand-dark/55 mt-2">{t("nextTitle", { title: nextTitle })}</p>
                   </div>
                 </div>
 
                 <div className="mt-auto">
                   <div className="flex justify-between text-sm text-brand-dark font-medium mb-3 uppercase tracking-wide opacity-75">
-                    <span>{c.lessons} / {c.totalLessons} Lessons</span>
-                    <span>{c.progress}%</span>
+                    <span>{t("moduleSteps", { completed: progress.completed, total: progress.total })}</span>
+                    <span>{t("percentOf", { percent: progress.percent })}</span>
                   </div>
                   <div className="w-full bg-brand-gray-2 rounded-full h-2 mb-6 overflow-hidden">
-                    <div className={`${a.barFill} h-2 rounded-full transition-all duration-700`} style={{ width: `${c.progress}%` }} />
+                    <div className={`${a.barFill} h-2 rounded-full transition-all duration-700`} style={{ width: `${progress.percent}%` }} />
                   </div>
                   <button
                     data-testid={`resume-course-${c.id}-btn`}
                     onClick={() => navigate(`/course/${c.id}`)}
                     className={`${a.btn} w-full py-3 text-[15px]`}
                   >
-                    <PlayCircle size={18} strokeWidth={1.7} /> Resume course
+                    <PlayCircle size={18} strokeWidth={1.7} /> {t("resumeCourse")}
                   </button>
                 </div>
               </article>

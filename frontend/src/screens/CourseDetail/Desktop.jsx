@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -10,20 +10,32 @@ import {
   ChevronUp,
   FileText,
   ArrowRight,
+  Lock,
 } from "lucide-react";
 import DashboardHeader from "@/components/DashboardHeader";
-import { courseModules, liveClass, communities } from "@/data/mockData";
+import CoursePathTracker, { CourseModuleProgressBadge } from "@/components/CoursePathTracker";
+import { liveClass, communities } from "@/data/mockData";
 import { useApp } from "@/context/AppContext";
+import { useCourseDetailScreen } from "@/hooks/useCourseDetailScreen";
 
 export default function CourseDetailDesktop() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { isRTL } = useApp();
+  const { t, l, isRTL } = useApp();
   const course = communities.find((c) => c.id === id) || communities[0];
-  const [expanded, setExpanded] = useState({ m1: true });
-
-  const goLesson = (lessonId) => navigate(`/course/${course.id}/lesson/${lessonId}`);
-  const goTest = (testId) => navigate(`/course/${course.id}/test/${testId}`);
+  const {
+    courseModules,
+    progress,
+    trackerItems,
+    expanded,
+    setExpanded,
+    goLesson,
+    goTest,
+    handleContinue,
+    continueLabel,
+    canAccessLesson,
+    canAccessTest,
+  } = useCourseDetailScreen(course.id);
 
   return (
     <div className="page-surface min-h-screen flex flex-col bg-white" data-testid="course-detail-screen">
@@ -41,30 +53,7 @@ export default function CourseDetailDesktop() {
             className="inline-flex items-center gap-2 text-brand-dark/65 hover:text-brand-dark transition-colors duration-500 font-medium"
           >
             {isRTL ? <ArrowLeft size={16} className="rotate-180" /> : <ArrowLeft size={16} />}
-            Back to My Courses
-          </a>
-          <span className="text-brand-dark/30">·</span>
-          <a
-            href="/dashboard"
-            data-testid="course-detail-dashboard-link"
-            onClick={(e) => {
-              e.preventDefault();
-              navigate("/dashboard");
-            }}
-            className="text-brand-dark/65 hover:text-brand-dark transition-colors duration-500 font-medium"
-          >
-            Dashboard
-          </a>
-          <a
-            href="/live-classes"
-            data-testid="course-detail-live-classes-link"
-            onClick={(e) => {
-              e.preventDefault();
-              navigate("/live-classes");
-            }}
-            className="text-brand-dark/65 hover:text-brand-dark transition-colors duration-500 font-medium"
-          >
-            Live Classes
+            {t("backCourses")}
           </a>
         </div>
 
@@ -78,50 +67,44 @@ export default function CourseDetailDesktop() {
                 </div>
                 <div>
                   <span className="inline-block px-3 py-1 bg-brand-green/40 text-brand-dark text-xs font-bold rounded-full mb-3 uppercase tracking-wide">
-                    {course.category}
+                    {l(course, "category")}
                   </span>
-                  <h2 className="font-display text-5xl mb-2 text-brand-dark">{course.title}</h2>
-                  <p className="text-xl text-brand-dark/65 font-medium">{course.subtitle}</p>
+                  <h2 className="font-display text-5xl mb-2 text-brand-dark">{l(course, "title")}</h2>
+                  <p className="text-xl text-brand-dark/65 font-medium">{l(course, "subtitle")}</p>
                 </div>
               </div>
               <p className="text-brand-dark/85 text-base leading-relaxed mb-7 max-w-xl">
-                A beautiful introduction to the words of Allah through short surahs from Juz Amma with understanding and practice.
+                {t("courseIntro")}
               </p>
               <div className="inline-flex items-center gap-3 bg-white/90 backdrop-blur-sm p-2 pe-4 rounded-full border border-white shadow-sm">
                 <img src={liveClass.teacherAvatar} alt="Teacher" className="w-12 h-12 rounded-full object-cover shadow-sm" />
                 <div>
                   <h4 className="font-bold text-sm text-brand-dark">{liveClass.teacher}</h4>
-                  <p className="text-xs text-brand-dark/60">{liveClass.teacherRole}</p>
+                  <p className="text-xs text-brand-dark/60">{t("quranTeacher")}</p>
                 </div>
               </div>
             </div>
 
             <div className="col-span-5 flex flex-col justify-center">
-              <div className="mb-4">
-                <div className="flex justify-between items-end mb-2">
-                  <span className="font-medium text-brand-dark">Your progress</span>
-                  <span className="font-bold text-brand-dark">{course.progress}% complete</span>
-                </div>
-                <div className="h-2 w-full bg-brand-gray-2 rounded-full overflow-hidden">
-                  <div className="h-full bg-brand-green rounded-full" style={{ width: `${course.progress}%` }} />
-                </div>
-                <p className="text-xs text-brand-dark/60 mt-2 text-end">
-                  {course.lessons} of {course.totalLessons} lessons completed
-                </p>
-              </div>
+              <CoursePathTracker
+                progress={progress}
+                trackerItems={trackerItems}
+                onJumpLesson={goLesson}
+                onJumpTest={goTest}
+              />
               <button
                 data-testid="start-continue-course-btn"
-                onClick={() => goLesson("l3")}
-                className="btn-pill green w-full py-3.5 text-[15px]"
+                onClick={handleContinue}
+                className="btn-pill green w-full py-3.5 text-[15px] mt-4"
               >
                 <PlayCircle size={18} strokeWidth={1.7} />
-                Start / Continue course
+                {continueLabel}
               </button>
             </div>
           </div>
         </section>
 
-        <h3 className="font-display text-2xl mb-6 text-brand-dark">Learning Path</h3>
+        <h3 className="font-display text-2xl mb-6 text-brand-dark">{t("learningPath")}</h3>
         <div className="flex flex-col gap-4">
           {courseModules.map((mod) => {
             const isOpen = expanded[mod.id];
@@ -129,7 +112,11 @@ export default function CourseDetailDesktop() {
               <div
                 key={mod.id}
                 data-testid={`module-${mod.id}`}
-                className="bg-white rounded-[1.5em] border border-brand-gray-2 overflow-hidden shadow-sm transition-all duration-500"
+                className={`bg-white rounded-[1.5em] border overflow-hidden shadow-sm transition-all duration-500 ${
+                  mod.moduleStatus === "locked"
+                    ? "border-brand-gray-2/80 opacity-75"
+                    : "border-brand-gray-2"
+                }`}
               >
                 <button
                   onClick={() => setExpanded((e) => ({ ...e, [mod.id]: !e[mod.id] }))}
@@ -153,9 +140,11 @@ export default function CourseDetailDesktop() {
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
-                    <span className="text-sm text-brand-dark/60 font-medium">
-                      {mod.completed} / {mod.total} lessons
-                    </span>
+                    <CourseModuleProgressBadge
+                      completed={mod.completed}
+                      total={mod.total}
+                      moduleStatus={mod.moduleStatus}
+                    />
                     {isOpen ? (
                       <ChevronUp size={18} className="text-brand-dark/60" strokeWidth={1.8} />
                     ) : (
@@ -168,27 +157,38 @@ export default function CourseDetailDesktop() {
                   <ul className="divide-y divide-brand-gray-2">
                     {mod.lessons.map((l) => {
                       if (l.status === "test") {
+                        const assessmentId = l.assessmentId ?? l.id;
                         return (
                           <li
                             key={l.id}
                             className="flex flex-row items-center justify-between p-4 px-6 hover:bg-brand-surface-soft/60 bg-[#FFF2F2]/40 transition-colors duration-500 gap-3"
                           >
-                            <div className="flex items-center gap-4">
-                              <FileText size={20} strokeWidth={1.6} className="text-rose-500" />
-                              <span className="font-medium text-brand-dark">{l.title}</span>
-                              <span className="text-[11px] text-rose-500 bg-rose-100 px-2 py-1 rounded font-bold uppercase tracking-wider">
-                                Required test
+                            <div className="flex items-center gap-4 min-w-0">
+                              <FileText size={20} strokeWidth={1.6} className="text-rose-500 shrink-0" />
+                              <div className="min-w-0">
+                                <span className="font-medium text-brand-dark block">{l.assessmentTitle ?? l.title}</span>
+                                {l.assessmentSubtitle && (
+                                  <span className="text-xs text-brand-dark/55 block truncate">{l.assessmentSubtitle}</span>
+                                )}
+                              </div>
+                              <span className="text-[11px] text-rose-500 bg-rose-100 px-2 py-1 rounded font-bold uppercase tracking-wider shrink-0">
+                                {t("questionsBadge", { count: l.testTotal })}
                               </span>
                             </div>
-                            <div className="flex items-center gap-4">
-                              <span className="text-sm text-brand-dark/60 font-medium">Not started</span>
+                            <div className="flex items-center gap-4 shrink-0">
+                              <span className="text-sm text-brand-dark/60 font-medium">{l.testLabel}</span>
                               <button
-                                data-testid={`take-test-${l.id}-btn`}
-                                onClick={() => goTest(l.id)}
-                                className="flex items-center gap-1.5 px-4 py-2 bg-rose-100 text-rose-600 rounded-full text-sm font-bold hover:bg-rose-200 transition-colors duration-500"
+                                data-testid={`take-test-${assessmentId}-btn`}
+                                disabled={!canAccessTest(assessmentId)}
+                                onClick={() => goTest(assessmentId)}
+                                className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold transition-colors duration-500 ${
+                                  canAccessTest(assessmentId)
+                                    ? "bg-rose-100 text-rose-600 hover:bg-rose-200"
+                                    : "bg-brand-gray-2 text-brand-dark/45 cursor-not-allowed"
+                                }`}
                               >
                                 <ArrowRight size={14} strokeWidth={2} />
-                                Take test
+                                {t("takeTestBtn")}
                               </button>
                             </div>
                           </li>
@@ -196,6 +196,8 @@ export default function CourseDetailDesktop() {
                       }
                       const isProgress = l.status === "progress";
                       const isCompleted = l.status === "completed";
+                      const isLocked = l.status === "locked";
+                      const canOpen = canAccessLesson(l.id);
                       return (
                         <li
                           key={l.id}
@@ -212,6 +214,8 @@ export default function CourseDetailDesktop() {
                               <div className="w-5 h-5 rounded-full bg-brand-green flex items-center justify-center shrink-0">
                                 <div className="w-2 h-2 bg-brand-dark rounded-full" />
                               </div>
+                            ) : isLocked ? (
+                              <Lock size={14} className="text-brand-dark/40 shrink-0" />
                             ) : (
                               <div className="w-5 h-5 rounded-full border-2 border-brand-form-border shrink-0" />
                             )}
@@ -222,19 +226,28 @@ export default function CourseDetailDesktop() {
                           </div>
                           <div className="flex items-center gap-4">
                             <span className="text-sm text-brand-dark/60 font-medium">
-                              {isCompleted ? "Completed" : isProgress ? "In progress" : "Not started"}
+                              {isCompleted
+                                ? t("completed")
+                                : isProgress
+                                  ? t("inProgressLabel")
+                                  : isLocked
+                                    ? t("locked")
+                                    : t("notStarted")}
                             </span>
                             <button
                               data-testid={`open-lesson-${l.id}-btn`}
+                              disabled={!canOpen}
                               onClick={() => goLesson(l.id)}
                               className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-colors duration-500 ${
-                                isProgress
-                                  ? "btn-pill green !py-2"
-                                  : "border border-brand-form-border hover:bg-brand-surface-soft/60 text-brand-dark"
+                                !canOpen
+                                  ? "border border-brand-gray-2 text-brand-dark/40 cursor-not-allowed"
+                                  : isProgress
+                                    ? "btn-pill green !py-2"
+                                    : "border border-brand-form-border hover:bg-brand-surface-soft/60 text-brand-dark"
                               }`}
                             >
                               <PlayCircle size={14} strokeWidth={1.7} />
-                              {isCompleted ? "Review" : "Open lesson"}
+                              {isCompleted ? t("review") : t("openLesson")}
                             </button>
                           </div>
                         </li>

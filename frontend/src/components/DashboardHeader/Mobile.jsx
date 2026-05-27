@@ -5,7 +5,7 @@ import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { useApp } from "@/context/AppContext";
 
 export default function DashboardHeaderMobile() {
-  const { t, user } = useApp();
+  const { t, user, lang } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
   const [open, setOpen] = useState(false);
@@ -39,10 +39,10 @@ export default function DashboardHeaderMobile() {
             </div>
             <div className="flex flex-col leading-tight items-start min-w-0">
               <span className="font-arabic text-[14px] font-bold text-brand-dark truncate max-w-[140px]">
-                مركز السلام الإسلامي
+                {t("brandArabic")}
               </span>
               <span className="text-[7px] tracking-[0.12em] text-brand-dark/55 font-semibold uppercase truncate max-w-[140px]">
-                Al Salam Islamic Center
+                {lang === "ar" ? t("brandShort") : t("brandShort")}
               </span>
             </div>
           </button>
@@ -51,7 +51,7 @@ export default function DashboardHeaderMobile() {
             <button
               onClick={() => navigate("/profile")}
               className="relative shrink-0"
-              aria-label="Open profile"
+              aria-label={t("openProfile")}
             >
               <img
                 alt="User Avatar"
@@ -65,7 +65,7 @@ export default function DashboardHeaderMobile() {
               data-testid="mobile-menu-toggle"
               onClick={() => setOpen(true)}
               className="flex items-center justify-center w-9 h-9 rounded-full border border-brand-form-border/30"
-              aria-label="Open menu"
+              aria-label={t("openMenu")}
             >
               <Menu size={18} strokeWidth={1.8} />
             </button>
@@ -78,11 +78,11 @@ export default function DashboardHeaderMobile() {
           <div className="absolute inset-0 bg-brand-dark/40 backdrop-blur-sm" onClick={() => setOpen(false)} />
           <aside className="absolute top-0 right-0 bottom-0 w-[min(88%,300px)] bg-white shadow-xl flex flex-col">
             <div className="flex items-center justify-between p-4 border-b border-brand-form-border/20">
-              <span className="font-display text-base uppercase tracking-wide">Menu</span>
+              <span className="font-display text-base uppercase tracking-wide">{t("menu")}</span>
               <button
                 onClick={() => setOpen(false)}
                 className="w-9 h-9 rounded-full flex items-center justify-center"
-                aria-label="Close menu"
+                aria-label={t("closeMenu")}
                 data-testid="mobile-menu-close"
               >
                 <X size={18} strokeWidth={1.8} />
@@ -112,7 +112,7 @@ export default function DashboardHeaderMobile() {
             </nav>
             <div className="p-4 border-t border-brand-form-border/20 space-y-3">
               <div className="px-2 flex items-center justify-between">
-                <span className="text-sm text-brand-dark/55">Language</span>
+                <span className="text-sm text-brand-dark/55">{t("languageLabel")}</span>
                 <LanguageSwitcher variant="plain" />
               </div>
               <button
@@ -121,7 +121,7 @@ export default function DashboardHeaderMobile() {
                 className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#FAD8DF] text-brand-dark text-sm font-medium"
               >
                 <LogOut size={15} strokeWidth={1.7} />
-                Log out
+                {t("logout")}
               </button>
             </div>
           </aside>

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useMemo, useCallback, useEffect } from "react";
 import { translations } from "@/lib/translations";
+import { formatMessage, pickLocalized } from "@/lib/i18n";
 
 const AppContext = createContext(null);
 
@@ -33,10 +34,16 @@ export function AppProvider({ children }) {
   }, []);
 
   const t = useCallback(
-    (key) => {
+    (key, vars) => {
       const dict = translations[lang] || translations.en;
-      return dict[key] ?? translations.en[key] ?? key;
+      const template = dict[key] ?? translations.en[key] ?? key;
+      return vars ? formatMessage(template, vars) : template;
     },
+    [lang]
+  );
+
+  const l = useCallback(
+    (item, field) => pickLocalized(item, field, lang),
     [lang]
   );
 
@@ -55,6 +62,7 @@ export function AppProvider({ children }) {
       setLang,
       toggleLang,
       t,
+      l,
       user,
       setUser,
       login,
@@ -62,7 +70,7 @@ export function AppProvider({ children }) {
       enrolledCommunities,
       setEnrolledCommunities,
     }),
-    [lang, t, user, login, logout, toggleLang, enrolledCommunities]
+    [lang, t, l, user, login, logout, toggleLang, enrolledCommunities]
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

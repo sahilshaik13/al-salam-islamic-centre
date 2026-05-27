@@ -3,6 +3,7 @@ import "@/App.css";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "sonner";
 import { AppProvider } from "@/context/AppContext";
+import { ProgressProvider } from "@/context/ProgressContext";
 import { ViewportProvider, useViewport } from "@/context/ViewportContext";
 import PageTransition from "@/components/PageTransition";
 import MobileBottomNav from "@/components/MobileBottomNav";
@@ -46,6 +47,7 @@ const T = (el) => <PageTransition>{el}</PageTransition>;
 function App() {
   return (
     <AppProvider>
+      <ProgressProvider>
       <ViewportProvider>
       <div className="App">
         <BrowserRouter>
@@ -72,6 +74,7 @@ function App() {
         <Toaster position="top-center" richColors />
       </div>
       </ViewportProvider>
+      </ProgressProvider>
     </AppProvider>
   );
 }

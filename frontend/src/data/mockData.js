@@ -9,6 +9,7 @@ export const communities = [
     subtitle: "Juz Amma",
     subtitleAr: "جزء عم",
     category: "QUR'AN",
+    categoryAr: "القرآن",
     accent: "green",
     age: "10+",
     level: "Beginner",
@@ -517,7 +518,14 @@ export const courseModules = [
       { id: "l2", title: "Surah Al-Fatihah", titleAr: "سورة الفاتحة", status: "completed" },
       { id: "l3", title: "Surah Al-Kahf", titleAr: "سورة الكهف", status: "progress" },
       { id: "l4", title: "Surah Al-Ikhlas", titleAr: "سورة الإخلاص", status: "locked" },
-      { id: "t1", title: "Module 1 Assessment", titleAr: "اختبار الوحدة الأولى", status: "test" },
+      {
+        id: "t1",
+        assessmentId: "t1",
+        moduleId: "m1",
+        title: "Module 1 Assessment",
+        titleAr: "اختبار الوحدة الأولى",
+        status: "test",
+      },
     ],
   },
   {
@@ -535,7 +543,14 @@ export const courseModules = [
       { id: "l7", title: "Rules of Noon Sakinah", titleAr: "أحكام النون الساكنة", status: "progress" },
       { id: "l8", title: "Rules of Meem Sakinah", titleAr: "أحكام الميم الساكنة", status: "locked" },
       { id: "l9", title: "Qalqalah & Ghunnah", titleAr: "القلقلة والغنة", status: "locked" },
-      { id: "t2", title: "Module 2 Assessment", titleAr: "اختبار الوحدة الثانية", status: "test" },
+      {
+        id: "t2",
+        assessmentId: "t2",
+        moduleId: "m2",
+        title: "Module 2 Assessment",
+        titleAr: "اختبار الوحدة الثانية",
+        status: "test",
+      },
     ],
   },
   {
@@ -554,22 +569,16 @@ export const courseModules = [
       { id: "l13", title: "Surah An-Nasr", titleAr: "سورة النصر", status: "locked" },
       { id: "l14", title: "Surah Al-Masad", titleAr: "سورة المسد", status: "locked" },
       { id: "l15", title: "Revision & Daily Practice", titleAr: "المراجعة والتطبيق اليومي", status: "locked" },
-      { id: "t3", title: "Module 3 Assessment", titleAr: "اختبار الوحدة الثالثة", status: "test" },
+      {
+        id: "t3",
+        assessmentId: "t3",
+        moduleId: "m3",
+        title: "Module 3 Assessment",
+        titleAr: "اختبار الوحدة الثالثة",
+        status: "test",
+      },
     ],
   },
-];
-
-export const testQuestions = [
-  { id: 1, status: "answered" },
-  { id: 2, status: "answered" },
-  { id: 3, status: "answered" },
-  { id: 4, status: "current" },
-  { id: 5, status: "unanswered" },
-  { id: 6, status: "unanswered" },
-  { id: 7, status: "unanswered" },
-  { id: 8, status: "unanswered" },
-  { id: 9, status: "unanswered" },
-  { id: 10, status: "unanswered" },
 ];
 
 export const verseOptions = [
@@ -578,6 +587,317 @@ export const verseOptions = [
   { id: "c", text: "لَمْ يَلِدْ وَلَمْ يُولَدْ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ" },
   { id: "d", text: "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ" },
 ];
+
+const tajweedOptions = [
+  { id: "a", text: "Izhaar — clear pronunciation" },
+  { id: "b", text: "Idghaam — merging into the following letter" },
+  { id: "c", text: "Iqlaab — turning noon into meem" },
+  { id: "d", text: "Ikhfaa — hiding the sound" },
+];
+
+const memorizationOptions = [
+  { id: "a", text: "سُورَةُ النَّاسِ" },
+  { id: "b", text: "سُورَةُ الفَلَقِ" },
+  { id: "c", text: "سُورَةُ النَّصْرِ" },
+  { id: "d", text: "سُورَةُ المَسَدِ" },
+];
+
+/** Per-module mock assessments (session state until hard refresh) */
+export const assessmentTests = {
+  t1: {
+    id: "t1",
+    moduleId: "m1",
+    title: "Module 1 Assessment",
+    titleAr: "اختبار الوحدة الأولى",
+    subtitle: "Foundations — Surah Al-Fatihah & Juz Amma introduction",
+    subtitleAr: "الأساسيات — سورة الفاتحة ومقدمة جزء عم",
+    passingScore: 70,
+    initialSession: {
+      currentQuestionId: 4,
+      answers: { 1: "b", 2: "b", 3: "a" },
+      revealed: { 1: true, 2: true, 3: true },
+    },
+    questions: [
+      {
+        id: 1,
+        type: "listen_mcq",
+        prompt: "Select the correct opening of Surah Al-Fatihah.",
+        audioLabel: "Surah Al-Fatihah — opening",
+        options: verseOptions,
+        correct: "b",
+      },
+      {
+        id: 2,
+        type: "listen_mcq",
+        prompt: "Which verse follows the Basmalah in Al-Fatihah?",
+        audioLabel: "Surah Al-Fatihah — Verse 2",
+        options: verseOptions,
+        correct: "b",
+      },
+      {
+        id: 3,
+        type: "mcq",
+        prompt: "What is the meaning of “Rabb” in the first verse?",
+        audioLabel: null,
+        options: [
+          { id: "a", text: "The Creator and Master" },
+          { id: "b", text: "A tribal leader only" },
+          { id: "c", text: "An angel" },
+          { id: "d", text: "A prophet" },
+        ],
+        correct: "a",
+      },
+      {
+        id: 4,
+        type: "listen_mcq",
+        prompt: "Write the next verse after the one you heard.",
+        audioLabel: "Surah Al-Ikhlas — Verse 1",
+        options: verseOptions,
+        correct: "b",
+      },
+      {
+        id: 5,
+        type: "mcq",
+        prompt: "How many verses are in Surah Al-Ikhlas?",
+        audioLabel: null,
+        options: [
+          { id: "a", text: "3 verses" },
+          { id: "b", text: "4 verses" },
+          { id: "c", text: "5 verses" },
+          { id: "d", text: "6 verses" },
+        ],
+        correct: "b",
+      },
+      {
+        id: 6,
+        type: "listen_mcq",
+        prompt: "Identify the surah from the recitation.",
+        audioLabel: "Short surah — review clip",
+        options: verseOptions,
+        correct: "c",
+      },
+      {
+        id: 7,
+        type: "mcq",
+        prompt: "Juz Amma is also known as:",
+        audioLabel: null,
+        options: [
+          { id: "a", text: "The 30th part of the Qur'an" },
+          { id: "b", text: "The first juz only" },
+          { id: "c", text: "Medinan surahs only" },
+          { id: "d", text: "Prophetic traditions" },
+        ],
+        correct: "a",
+      },
+      {
+        id: 8,
+        type: "listen_mcq",
+        prompt: "Choose the verse that completes the passage.",
+        audioLabel: "Surah Al-Kahf — excerpt",
+        options: verseOptions,
+        correct: "a",
+      },
+      {
+        id: 9,
+        type: "mcq",
+        prompt: "Before reciting the Qur'an, a student should:",
+        audioLabel: null,
+        options: [
+          { id: "a", text: "Seek refuge from Shaytan (Isti'aadhah)" },
+          { id: "b", text: "Skip any preparation" },
+          { id: "c", text: "Recite in any language" },
+          { id: "d", text: "Read backwards" },
+        ],
+        correct: "a",
+      },
+      {
+        id: 10,
+        type: "listen_mcq",
+        prompt: "Final review: select the correct closing verse heard.",
+        audioLabel: "Closing verse — assessment",
+        options: verseOptions,
+        correct: "d",
+      },
+    ],
+  },
+  t2: {
+    id: "t2",
+    moduleId: "m2",
+    title: "Module 2 Assessment",
+    titleAr: "اختبار الوحدة الثانية",
+    subtitle: "Tajweed essentials — noon & meem rules",
+    subtitleAr: "أساسيات التجويد — أحكام النون والميم",
+    passingScore: 70,
+    questions: [
+      {
+        id: 1,
+        type: "mcq",
+        prompt: "Makharij refers to:",
+        audioLabel: null,
+        options: [
+          { id: "a", text: "Points of articulation for letters" },
+          { id: "b", text: "Types of surahs" },
+          { id: "c", text: "Prayer times" },
+          { id: "d", text: "Memorization schedules" },
+        ],
+        correct: "a",
+      },
+      {
+        id: 2,
+        type: "listen_mcq",
+        prompt: "Which tajweed rule applies in this sample?",
+        audioLabel: "Noon sakinah — sample",
+        options: tajweedOptions,
+        correct: "d",
+      },
+      {
+        id: 3,
+        type: "mcq",
+        prompt: "Ghunnah is held for approximately:",
+        audioLabel: null,
+        options: [
+          { id: "a", text: "2 counts (harakat)" },
+          { id: "b", text: "Half a count" },
+          { id: "c", text: "6 counts always" },
+          { id: "d", text: "No duration" },
+        ],
+        correct: "a",
+      },
+      {
+        id: 4,
+        type: "listen_mcq",
+        prompt: "Identify the rule demonstrated.",
+        audioLabel: "Meem sakinah — sample",
+        options: tajweedOptions,
+        correct: "b",
+      },
+      {
+        id: 5,
+        type: "mcq",
+        prompt: "Qalqalah letters are also called:",
+        audioLabel: null,
+        options: [
+          { id: "a", text: "Echo letters" },
+          { id: "b", text: "Silent letters" },
+          { id: "c", text: "Long vowels only" },
+          { id: "d", text: "Optional stops" },
+        ],
+        correct: "a",
+      },
+      {
+        id: 6,
+        type: "listen_mcq",
+        prompt: "Select the rule you hear applied.",
+        audioLabel: "Ikhfaa practice clip",
+        options: tajweedOptions,
+        correct: "d",
+      },
+      {
+        id: 7,
+        type: "mcq",
+        prompt: "Idghaam with ghunnah occurs with letters:",
+        audioLabel: null,
+        options: [
+          { id: "a", text: "ي ن م و" },
+          { id: "b", text: "ق ط ب ج" },
+          { id: "c", text: "All 28 letters" },
+          { id: "d", text: "None" },
+        ],
+        correct: "a",
+      },
+      {
+        id: 8,
+        type: "listen_mcq",
+        prompt: "Final tajweed check: which rule is used?",
+        audioLabel: "Mixed rules — assessment",
+        options: tajweedOptions,
+        correct: "c",
+      },
+    ],
+  },
+  t3: {
+    id: "t3",
+    moduleId: "m3",
+    title: "Module 3 Assessment",
+    titleAr: "اختبار الوحدة الثالثة",
+    subtitle: "Memorization & daily revision",
+    subtitleAr: "الحفظ والمراجعة اليومية",
+    passingScore: 70,
+    questions: [
+      {
+        id: 1,
+        type: "mcq",
+        prompt: "The best time for new memorization (hifdh) is often:",
+        audioLabel: null,
+        options: [
+          { id: "a", text: "After Fajr when the mind is fresh" },
+          { id: "b", text: "Only after midnight" },
+          { id: "c", text: "During rushed errands" },
+          { id: "d", text: "Never in the morning" },
+        ],
+        correct: "a",
+      },
+      {
+        id: 2,
+        type: "listen_mcq",
+        prompt: "Which surah name matches the recitation?",
+        audioLabel: "Surah An-Nas — opening",
+        options: memorizationOptions,
+        correct: "a",
+      },
+      {
+        id: 3,
+        type: "listen_mcq",
+        prompt: "Identify the surah from the audio clip.",
+        audioLabel: "Surah Al-Falaq — opening",
+        options: memorizationOptions,
+        correct: "b",
+      },
+      {
+        id: 4,
+        type: "mcq",
+        prompt: "Muraja'ah (revision) should be:",
+        audioLabel: null,
+        options: [
+          { id: "a", text: "Regular and smaller portions daily" },
+          { id: "b", text: "Skipped until the exam" },
+          { id: "c", text: "Only once a year" },
+          { id: "d", text: "Replaced by listening to music" },
+        ],
+        correct: "a",
+      },
+      {
+        id: 5,
+        type: "listen_mcq",
+        prompt: "Select the surah you hear.",
+        audioLabel: "Surah An-Nasr — opening",
+        options: memorizationOptions,
+        correct: "c",
+      },
+      {
+        id: 6,
+        type: "listen_mcq",
+        prompt: "Final memorization check: name this surah.",
+        audioLabel: "Surah Al-Masad — opening",
+        options: memorizationOptions,
+        correct: "d",
+      },
+    ],
+  },
+};
+
+/** @deprecated Use getAssessmentQuestions(testId) */
+export const testQuestions = assessmentTests.t1.questions.map((q, i) => ({
+  id: q.id,
+  status:
+    i < 3 ? "answered" : i === 3 ? "current" : "unanswered",
+}));
+
+/** @deprecated Use question.correct on assessment questions */
+export const testCorrectAnswers = Object.fromEntries(
+  assessmentTests.t1.questions.map((q) => [q.id, q.correct])
+);
+testCorrectAnswers.default = "b";
 
 /** @deprecated Use getListedLiveClasses('all') — kept for any legacy imports */
 export const upcomingClasses = getListedLiveClasses("all");

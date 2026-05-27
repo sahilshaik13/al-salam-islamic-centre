@@ -21,10 +21,13 @@ import {
 } from "lucide-react";
 import DashboardHeader from "@/components/DashboardHeader";
 import { useApp } from "@/context/AppContext";
-import { profileStats, communities } from "@/data/mockData";
+import { communities } from "@/data/mockData";
+import { useProgress } from "@/context/ProgressContext";
 
 export default function ProfileMobile() {
-  const { user, isRTL } = useApp();
+  const { user, isRTL, t, l } = useApp();
+  const { getProfileStats, getCourseProgress, getContinueTarget } = useProgress();
+  const profileStats = getProfileStats();
   const navigate = useNavigate();
 
   return (
@@ -33,14 +36,14 @@ export default function ProfileMobile() {
 
       <main className="m-page w-full">
         <div className="mb-3 flex justify-between items-center w-full">
-          <h1 className="m-title-page font-display text-brand-dark">Profile</h1>
+          <h1 className="m-title-page font-display text-brand-dark">{t("profileTitle")}</h1>
           <button
             data-testid="profile-back-btn"
             onClick={() => navigate("/dashboard")}
             className="btn-pill ghost py-1.5 px-3 text-xs"
           >
             {isRTL ? <ArrowLeft size={13} className="rotate-180" /> : <ArrowLeft size={13} />}
-            Back
+            {t("back")}
           </button>
         </div>
 
@@ -115,6 +118,8 @@ export default function ProfileMobile() {
             </div>
             <div className="flex flex-col gap-3">
               {communities.map((c) => {
+                const courseProgress = getCourseProgress(c.id);
+                const next = getContinueTarget(c.id);
                 const accentBg = {
                   green: "bg-brand-green/40",
                   pink: "bg-brand-pink/50",
@@ -145,13 +150,16 @@ export default function ProfileMobile() {
                         </span>
                         <h4 className="text-base font-display font-medium text-brand-dark truncate">{c.title}</h4>
                       </div>
-                      <span className="text-xs text-brand-dark/55 shrink-0">{c.lessons} / {c.totalLessons}</span>
+                      <span className="text-xs text-brand-dark/55 shrink-0">
+                        {courseProgress.completed} / {courseProgress.total}
+                      </span>
                     </div>
+                    <p className="text-[10px] text-brand-dark/50 truncate -mt-1 mb-1">Next: {next.title}</p>
                     <div className="flex items-center gap-3">
                       <div className="w-full bg-brand-gray-2 rounded-full h-1.5">
-                        <div className={`${barBg} h-1.5 rounded-full`} style={{ width: `${c.progress}%` }} />
+                        <div className={`${barBg} h-1.5 rounded-full`} style={{ width: `${courseProgress.percent}%` }} />
                       </div>
-                      <span className="text-xs font-medium text-brand-dark w-8 text-end">{c.progress}%</span>
+                      <span className="text-xs font-medium text-brand-dark w-8 text-end">{courseProgress.percent}%</span>
                     </div>
                   </div>
                 );

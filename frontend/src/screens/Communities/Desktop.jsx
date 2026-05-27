@@ -5,6 +5,7 @@ import AuthHeader from "@/components/AuthHeader";
 import { AmbientGlows, CornerLeaf } from "@/components/Decor";
 import { communities } from "@/data/mockData";
 import { useApp } from "@/context/AppContext";
+import { useProgress } from "@/context/ProgressContext";
 
 const accentStyles = {
   green: {
@@ -55,6 +56,7 @@ const accentStyles = {
 
 export default function CommunitiesDesktop() {
   const { user } = useApp();
+  const { getCourseProgress, getContinueTarget } = useProgress();
   const navigate = useNavigate();
 
   return (
@@ -80,6 +82,8 @@ export default function CommunitiesDesktop() {
         <div className="grid grid-cols-2 gap-6 stagger" data-testid="community-grid">
           {communities.map((c) => {
             const a = accentStyles[c.accent];
+            const courseProgress = getCourseProgress(c.id);
+            const next = getContinueTarget(c.id);
             return (
               <article
                 key={c.id}
@@ -115,11 +119,17 @@ export default function CommunitiesDesktop() {
                   </div>
 
                   <div className="flex justify-between text-[11px] font-bold text-brand-dark/65 uppercase tracking-wider mb-3">
-                    <span>{c.lessons} / {c.totalLessons} <span className="font-normal text-brand-dark/45">LESSONS</span></span>
-                    <span className="truncate ml-2">NEXT: {c.nextLesson.toUpperCase()}</span>
+                    <span>
+                      {courseProgress.completed} / {courseProgress.total}{" "}
+                      <span className="font-normal text-brand-dark/45">STEPS</span>
+                    </span>
+                    <span className="truncate ml-2">NEXT: {next.title.toUpperCase()}</span>
                   </div>
                   <div className={`w-full ${a.barBg} rounded-full h-2 mb-8 overflow-hidden`}>
-                    <div className={`${a.barFill} h-2 rounded-full transition-all duration-700`} style={{ width: `${c.progress}%` }} />
+                    <div
+                      className={`${a.barFill} h-2 rounded-full transition-all duration-700`}
+                      style={{ width: `${courseProgress.percent}%` }}
+                    />
                   </div>
 
                   <div className="flex gap-3">

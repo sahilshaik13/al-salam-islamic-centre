@@ -5,6 +5,7 @@ import AuthHeader from "@/components/AuthHeader";
 import { AmbientGlows } from "@/components/Decor";
 import { communities } from "@/data/mockData";
 import { useApp } from "@/context/AppContext";
+import { useProgress } from "@/context/ProgressContext";
 
 const accentStyles = {
   green: {
@@ -54,7 +55,8 @@ const accentStyles = {
 };
 
 export default function CommunitiesMobile() {
-  const { user } = useApp();
+  const { user, t, l } = useApp();
+  const { getCourseProgress, getContinueTarget } = useProgress();
   const navigate = useNavigate();
 
   return (
@@ -73,12 +75,14 @@ export default function CommunitiesMobile() {
 
       <main className="m-page relative z-10 w-full">
         <h1 className="font-display m-title-page tracking-tight uppercase text-brand-dark text-center mb-4">
-          Recommended Communities
+          {t("recommendedCommunities")}
         </h1>
 
         <div className="m-stack-lg stagger" data-testid="community-grid">
           {communities.map((c) => {
             const a = accentStyles[c.accent];
+            const courseProgress = getCourseProgress(c.id);
+            const next = getContinueTarget(c.id);
             return (
               <article
                 key={c.id}
@@ -100,7 +104,7 @@ export default function CommunitiesMobile() {
                       <span className={`inline-block ${a.chipBg} ${a.chipColor} text-[8px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider mb-0.5`}>
                         {c.category}
                       </span>
-                      <h3 className="m-title-card font-bold text-brand-dark">{c.title}</h3>
+                      <h3 className="m-title-card font-bold text-brand-dark">{l(c, "title")}</h3>
                       <p className="m-text-caption text-brand-dark/60">{c.subtitle}</p>
                       <div className="flex flex-wrap gap-1.5 mt-2">
                         <Chip>
@@ -114,11 +118,17 @@ export default function CommunitiesMobile() {
                   </div>
 
                   <div className="flex flex-col gap-1 text-[10px] font-bold text-brand-dark/65 uppercase tracking-wider mb-2">
-                    <span>{c.lessons} / {c.totalLessons} <span className="font-normal text-brand-dark/45">LESSONS</span></span>
-                    <span className="truncate">NEXT: {c.nextLesson.toUpperCase()}</span>
+                    <span>
+                      {courseProgress.completed} / {courseProgress.total}{" "}
+                      <span className="font-normal text-brand-dark/45">STEPS</span>
+                    </span>
+                    <span className="truncate">NEXT: {next.title.toUpperCase()}</span>
                   </div>
                   <div className={`w-full ${a.barBg} rounded-full h-1.5 mb-5 overflow-hidden`}>
-                    <div className={`${a.barFill} h-1.5 rounded-full transition-all duration-700`} style={{ width: `${c.progress}%` }} />
+                    <div
+                      className={`${a.barFill} h-1.5 rounded-full transition-all duration-700`}
+                      style={{ width: `${courseProgress.percent}%` }}
+                    />
                   </div>
 
                   <div className="community-card-actions flex gap-2">
@@ -126,7 +136,7 @@ export default function CommunitiesMobile() {
                       data-testid={`join-${c.id}-btn`}
                       className={`flex-1 ${a.joinBg} text-brand-dark font-medium py-2.5 px-3 rounded-full flex items-center justify-center gap-2 text-sm transition-all duration-700 ease`}
                     >
-                      <Users size={14} strokeWidth={1.7} /> Join community
+                      <Users size={14} strokeWidth={1.7} /> {t("joinCommunity")}
                     </button>
                     <button
                       data-testid={`view-${c.id}-btn`}
@@ -148,7 +158,7 @@ export default function CommunitiesMobile() {
             onClick={() => navigate("/dashboard")}
             className="btn-pill green px-8 py-3 text-sm w-full"
           >
-            <ArrowRight size={16} strokeWidth={1.7} /> Continue to dashboard
+            <ArrowRight size={16} strokeWidth={1.7} /> {t("continueDashboard")}
           </button>
         </div>
       </main>

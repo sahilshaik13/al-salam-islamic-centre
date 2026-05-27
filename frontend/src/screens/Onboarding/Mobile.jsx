@@ -18,6 +18,7 @@ import AuthHeader from "@/components/AuthHeader";
 import { AmbientGlows } from "@/components/Decor";
 import { interestPills } from "@/data/mockData";
 import { useApp } from "@/context/AppContext";
+import { interestLabelKey } from "@/lib/i18n";
 
 const iconMap = {
   book: BookOpen,
@@ -30,7 +31,7 @@ const iconMap = {
 };
 
 export default function OnboardingMobile() {
-  const { user, setUser, isRTL } = useApp();
+  const { user, setUser, isRTL, t } = useApp();
   const navigate = useNavigate();
   const [selected, setSelected] = useState(new Set(user.interests));
 
@@ -49,7 +50,7 @@ export default function OnboardingMobile() {
       <main className="m-page relative z-10 w-full">
         <div className="auth-card-mobile w-full bg-white border border-black/5 p-3" data-testid="onboarding-card">
           <h1 className="font-display m-title-page text-brand-dark uppercase tracking-tight mb-3">
-            Set up your learning profile
+            {t("setupProfile")}
           </h1>
 
           <div className="relative mb-4 onboarding-stepper-mobile">
@@ -57,36 +58,36 @@ export default function OnboardingMobile() {
               <div className="absolute top-0 start-0 h-full bg-brand-green w-1/2 rounded-full" />
             </div>
             <div className="flex justify-between items-start text-sm relative z-10">
-              <Step state="done" label="1. Welcome" />
-              <Step state="current" label="2. Your details" />
-              <Step state="upcoming" label="3. Communities" />
+              <Step state="done" label={t("stepWelcome")} />
+              <Step state="current" label={t("stepDetails")} />
+              <Step state="upcoming" label={t("stepCommunities")} />
             </div>
           </div>
 
           <div className="m-stack-md mb-4">
-            <Field label="Preferred language" icon={Globe}>
+            <Field label={t("preferredLanguage")} icon={Globe}>
               <select data-testid="lang-select" defaultValue="English" className="input-soft text-sm appearance-none">
-                <option>English</option>
-                <option>Arabic</option>
+                <option>{t("english")}</option>
+                <option>{t("arabicLang")}</option>
               </select>
               <ChevronCaret />
             </Field>
-            <Field label="Student name" icon={User}>
-              <input type="text" data-testid="name-input" defaultValue={user.name} placeholder="Enter your full name" className="input-soft text-sm" />
+            <Field label={t("studentName")} icon={User}>
+              <input type="text" data-testid="name-input" defaultValue={user.name} placeholder={t("namePlaceholder")} className="input-soft text-sm" />
             </Field>
-            <Field label="Gender" icon={User} helper="This helps us recommend gender-appropriate content.">
+            <Field label={t("gender")} icon={User} helper={t("genderHelp")}>
               <select data-testid="gender-select" defaultValue="Male" className="input-soft text-sm appearance-none">
-                <option>Male</option>
-                <option>Female</option>
+                <option>{t("male")}</option>
+                <option>{t("female")}</option>
               </select>
               <ChevronCaret />
             </Field>
-            <Field label="Current level" icon={GraduationCap} helper="Choose the level that best describes you.">
+            <Field label={t("currentLevel")} icon={GraduationCap} helper={t("levelHelp")}>
               <select data-testid="level-select" defaultValue="" className="input-soft text-sm appearance-none text-brand-form-border">
-                <option value="" disabled>Select your level</option>
-                <option>Beginner</option>
-                <option>Intermediate</option>
-                <option>Advanced</option>
+                <option value="" disabled>{t("selectLevel")}</option>
+                <option>{t("beginner")}</option>
+                <option>{t("intermediate")}</option>
+                <option>{t("advanced")}</option>
               </select>
               <ChevronCaret />
             </Field>
@@ -94,7 +95,7 @@ export default function OnboardingMobile() {
 
           <div className="mb-8">
             <h3 className="text-sm font-semibold text-brand-dark mb-3 flex flex-wrap items-center gap-1">
-              Learning interests <span className="font-normal text-brand-dark/55 text-xs">(select all that apply)</span>
+              {t("learningInterests")} <span className="font-normal text-brand-dark/55 text-xs">{t("selectApply")}</span>
             </h3>
             <div className="flex flex-wrap gap-2">
               {interestPills.map((p) => {
@@ -119,7 +120,7 @@ export default function OnboardingMobile() {
                     ) : Icon ? (
                       <Icon size={14} strokeWidth={1.6} />
                     ) : null}
-                    {p.label}
+                    {t(interestLabelKey(p.key))}
                   </button>
                 );
               })}
@@ -129,7 +130,7 @@ export default function OnboardingMobile() {
           <div className="pt-5 border-t border-brand-form-border/30 flex flex-col gap-3">
             <button data-testid="onboarding-back-btn" onClick={() => navigate("/otp")} className="btn-pill ghost px-6 py-2.5 text-sm w-full">
               {isRTL ? <ArrowRight size={15} /> : <ArrowLeft size={15} />}
-              Back
+              {t("back")}
             </button>
             <button
               data-testid="onboarding-continue-btn"
@@ -139,7 +140,7 @@ export default function OnboardingMobile() {
               }}
               className="btn-pill green px-8 py-2.5 text-sm w-full"
             >
-              Continue
+              {t("continue")}
               {isRTL ? <ArrowLeft size={15} /> : <ArrowRight size={15} />}
             </button>
           </div>

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -14,14 +14,32 @@ import {
 } from "lucide-react";
 import DashboardHeader from "@/components/DashboardHeader";
 import { useApp } from "@/context/AppContext";
+import { useProgress } from "@/context/ProgressContext";
+import { useLessonScreen } from "@/hooks/useLessonScreen";
+import { toast } from "sonner";
 
 export default function LessonPlayerMobile() {
-  const { id } = useParams();
+  const { id, lessonId } = useParams();
   const navigate = useNavigate();
-  const { isRTL } = useApp();
+  const { t, lang, isRTL } = useApp();
+  const { markLessonComplete, canAccessLesson } = useProgress();
+  const { lessonTitle, moduleChip, materialTitle, materialSub } = useLessonScreen(lessonId, lang);
   const [playing, setPlaying] = useState(false);
 
   const goBack = () => navigate(`/course/${id}`);
+
+  useEffect(() => {
+    if (lessonId && !canAccessLesson(id, lessonId)) {
+      toast.message(t("lessonLockedToast"));
+      navigate(`/course/${id}`, { replace: true });
+    }
+  }, [id, lessonId, canAccessLesson, navigate, t]);
+
+  const handleMarkComplete = () => {
+    if (lessonId) markLessonComplete(id, lessonId);
+    toast.success(t("lessonCompleteToast"));
+    goBack();
+  };
 
   return (
     <div className="page-surface bg-[#F7FBFC]" data-testid="lesson-player-screen">
@@ -30,7 +48,7 @@ export default function LessonPlayerMobile() {
       <main className="m-page w-full">
         <div className="m-stack mb-3">
           <h1 className="font-display m-title-page text-brand-dark uppercase">
-            Surah Al-Kahf
+            {lessonTitle || t("lessonTag")}
           </h1>
           <button
             data-testid="back-to-course-btn"
@@ -38,11 +56,11 @@ export default function LessonPlayerMobile() {
             className="btn-pill pink py-2 px-4 text-xs w-full"
           >
             <ArrowLeft size={13} strokeWidth={1.8} />
-            Back to course
+            {t("backCourse")}
           </button>
         </div>
         <div className="mb-4">
-          <span className="chip green text-xs">Qur'an • Juz Amma</span>
+          <span className="chip green text-xs">{moduleChip || t("lessonChipJuz")}</span>
         </div>
 
         <div className="bg-brand-dark rounded-[1.25em] aspect-video relative overflow-hidden shadow-[0_16px_48px_-24px_rgba(0,0,0,0.4)] mb-4" data-testid="lesson-player">
@@ -74,12 +92,17 @@ export default function LessonPlayerMobile() {
 
         <div className="bg-white rounded-[1.25em] border border-brand-gray-2 p-4 shadow-sm mb-5" data-testid="lesson-materials">
           <h3 className="text-[10px] font-bold text-brand-dark/60 uppercase tracking-wider mb-2">
-            Materials & Activities
+            {t("materialsActivities")}
           </h3>
           <div className="flex flex-col">
-            <MaterialItem icon={FileText} bg="bg-brand-green" title="Surah Al-Kahf (Ayat 1–20)" sub="PDF • 2.4 MB" />
+            <MaterialItem icon={FileText} bg="bg-brand-green" title={materialTitle} sub={materialSub} />
             <hr className="border-brand-gray-2 my-1.5" />
-            <MaterialItem icon={HelpCircle} bg="bg-brand-pink" title="Attached Test" sub="10 questions" />
+            <MaterialItem
+              icon={HelpCircle}
+              bg="bg-brand-pink"
+              title={t("attachedTest")}
+              sub={t("attachedTestSub", { count: 10 })}
+            />
           </div>
         </div>
 
@@ -90,15 +113,15 @@ export default function LessonPlayerMobile() {
             className="btn-pill ghost py-2.5 text-sm w-full"
           >
             {isRTL ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
-            Previous lesson
+            {t("previousLesson")}
           </button>
           <button
             data-testid="mark-complete-btn"
-            onClick={goBack}
+            onClick={handleMarkComplete}
             className="btn-pill green py-2.5 text-sm w-full"
           >
             <Check size={14} strokeWidth={2.2} />
-            Mark Complete
+            {t("markComplete")}
             {isRTL ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}
           </button>
         </div>

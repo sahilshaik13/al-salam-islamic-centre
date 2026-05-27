@@ -5,7 +5,7 @@ import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { useApp } from "@/context/AppContext";
 
 export default function DashboardHeaderDesktop() {
-  const { t, user } = useApp();
+  const { t, user, lang } = useApp();
   const navigate = useNavigate();
 
   const links = [
@@ -32,9 +32,9 @@ export default function DashboardHeaderDesktop() {
             </svg>
           </div>
           <div className="flex flex-col leading-tight items-start">
-            <span className="font-arabic text-[18px] font-bold text-brand-dark">مركز السلام الإسلامي</span>
+            <span className="font-arabic text-[18px] font-bold text-brand-dark">{t("brandArabic")}</span>
             <span className="text-[9px] tracking-[0.2em] text-brand-dark/55 font-semibold uppercase">
-              Al Salam Islamic Center
+              {t("brandShort")}
             </span>
           </div>
         </button>
@@ -68,7 +68,7 @@ export default function DashboardHeaderDesktop() {
 
         <div className="flex items-center gap-4">
           <LanguageSwitcher variant="plain" />
-          <button onClick={() => navigate("/profile")} className="relative shrink-0" aria-label="Open profile">
+          <button onClick={() => navigate("/profile")} className="relative shrink-0" aria-label={t("openProfile")}>
             <img
               alt="User Avatar"
               data-testid="header-avatar"

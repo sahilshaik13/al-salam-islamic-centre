@@ -21,10 +21,13 @@ import {
 } from "lucide-react";
 import DashboardHeader from "@/components/DashboardHeader";
 import { useApp } from "@/context/AppContext";
-import { profileStats, communities } from "@/data/mockData";
+import { communities } from "@/data/mockData";
+import { useProgress } from "@/context/ProgressContext";
 
 export default function ProfileDesktop() {
   const { user, isRTL } = useApp();
+  const { getProfileStats, getCourseProgress, getContinueTarget } = useProgress();
+  const profileStats = getProfileStats();
   const navigate = useNavigate();
 
   return (
@@ -111,6 +114,8 @@ export default function ProfileDesktop() {
             </div>
             <div className="flex flex-col gap-5">
               {communities.map((c) => {
+                const courseProgress = getCourseProgress(c.id);
+                const next = getContinueTarget(c.id);
                 const accentBg = {
                   green: "bg-brand-green/40",
                   pink: "bg-brand-pink/50",
@@ -142,13 +147,16 @@ export default function ProfileDesktop() {
                           </span>
                           <h4 className="text-lg font-display font-medium text-brand-dark">{c.title}</h4>
                         </div>
-                        <span className="text-sm text-brand-dark/55">{c.lessons} / {c.totalLessons} lessons</span>
+                        <span className="text-sm text-brand-dark/55">
+                          {courseProgress.completed} / {courseProgress.total} steps
+                        </span>
                       </div>
+                      <p className="text-xs text-brand-dark/50 mb-2">Next: {next.title}</p>
                       <div className="flex items-center gap-4">
                         <div className="w-full bg-brand-gray-2 rounded-full h-2">
-                          <div className={`${barBg} h-2 rounded-full`} style={{ width: `${c.progress}%` }} />
+                          <div className={`${barBg} h-2 rounded-full`} style={{ width: `${courseProgress.percent}%` }} />
                         </div>
-                        <span className="text-sm font-medium text-brand-dark w-10 text-end">{c.progress}%</span>
+                        <span className="text-sm font-medium text-brand-dark w-10 text-end">{courseProgress.percent}%</span>
                       </div>
                     </div>
                   </div>

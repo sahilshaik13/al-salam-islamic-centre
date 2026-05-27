@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { BookOpen, Heart, Globe, Calendar, ScreenShare, ChevronRight } from "lucide-react";
 import DashboardHeader from "@/components/DashboardHeader";
 import { liveClass, dashboardCommunities } from "@/data/mockData";
+import { useApp } from "@/context/AppContext";
+import { pickLocalized } from "@/lib/i18n";
 
 function useCountdown() {
   const [seconds, setSeconds] = useState(() => 24 * 60 + 33);
@@ -27,6 +29,7 @@ const iconMap = { "book-open": BookOpen, heart: Heart, globe: Globe, arabic: nul
 
 export default function DashboardDesktop() {
   const navigate = useNavigate();
+  const { t, l, lang } = useApp();
   const [hh, mm, ss] = useCountdown();
 
   return (
@@ -42,16 +45,16 @@ export default function DashboardDesktop() {
           <div className="relative z-10 flex flex-col h-full justify-between">
             <div>
               <div className="flex items-center gap-3 mb-3 flex-wrap">
-                <span className="text-xs font-bold tracking-wider text-brand-dark/60 uppercase">Today's Live Class</span>
-                <span className="bg-[#FAD8DF] text-brand-dark text-xs font-bold px-3 py-1 rounded-full">LIVE</span>
-                <span className="bg-[#DAECB8] text-brand-dark text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">QUR'AN</span>
+                <span className="text-xs font-bold tracking-wider text-brand-dark/60 uppercase">{t("todayLive")}</span>
+                <span className="bg-[#FAD8DF] text-brand-dark text-xs font-bold px-3 py-1 rounded-full">{t("live")}</span>
+                <span className="bg-[#DAECB8] text-brand-dark text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">{t("categoryQuran")}</span>
               </div>
-              <h2 className="font-display text-4xl text-brand-dark mb-6">Qur'an - Surah Al-Kahf</h2>
+              <h2 className="font-display text-4xl text-brand-dark mb-6">{pickLocalized(liveClass, "title", lang) || liveClass.title}</h2>
               <div className="flex items-center gap-4 mb-6">
                 <img alt="Teacher Avatar" className="w-12 h-12 rounded-full object-cover border-2 border-white shadow-sm" src={liveClass.teacherAvatar} />
                 <div>
                   <p className="font-semibold text-brand-dark">Ustadh Abdullah</p>
-                  <p className="text-sm text-brand-dark/60">Qur'an Teacher</p>
+                  <p className="text-sm text-brand-dark/60">{t("quranTeacher")}</p>
                 </div>
               </div>
             </div>
@@ -62,20 +65,20 @@ export default function DashboardDesktop() {
                 </div>
                 <div>
                   <p className="font-bold text-brand-dark text-lg">07:30 PM</p>
-                  <p className="text-sm text-brand-dark/55">Today</p>
+                  <p className="text-sm text-brand-dark/55">{t("today")}</p>
                 </div>
               </div>
               <div className="flex items-center gap-3 bg-white/70 p-2 rounded-xl backdrop-blur-sm border border-white" data-testid="live-countdown">
-                <TimerBox value={hh} label="Hours" />
+                <TimerBox value={hh} label={t("hours")} />
                 <span className="text-brand-dark/40 font-bold">:</span>
-                <TimerBox value={mm} label="Minutes" />
+                <TimerBox value={mm} label={t("minutes")} />
                 <span className="text-brand-dark/40 font-bold">:</span>
-                <TimerBox value={ss} label="Seconds" />
+                <TimerBox value={ss} label={t("seconds")} />
               </div>
             </div>
             <div className="mt-6">
               <button data-testid="join-class-btn" className="w-full bg-[#DAECB8] hover:bg-[#FAD8DF] text-brand-dark font-medium py-3.5 px-6 rounded-full shadow-sm transition-all duration-700 flex items-center justify-center gap-2 capitalize">
-                Join Class <ScreenShare size={18} strokeWidth={1.7} />
+                {t("joinClass")} <ScreenShare size={18} strokeWidth={1.7} />
               </button>
             </div>
           </div>
@@ -83,9 +86,9 @@ export default function DashboardDesktop() {
 
         <section data-testid="my-communities">
           <div className="flex flex-row items-end justify-between gap-4 mb-6">
-            <h2 className="font-display text-2xl tracking-wide text-brand-dark/55 uppercase">My Communities</h2>
+            <h2 className="font-display text-2xl tracking-wide text-brand-dark/55 uppercase">{t("myCommunities")}</h2>
             <button data-testid="browse-more-communities-btn" onClick={() => navigate("/communities")} className="px-5 py-2 border border-[#DAECB8] text-brand-dark hover:bg-[#FAD8DF] rounded-full text-sm font-medium transition-all duration-700 capitalize">
-              Browse More Communities
+              {t("browseMore")}
             </button>
           </div>
           <div className="grid grid-cols-1 gap-6">
@@ -99,8 +102,8 @@ export default function DashboardDesktop() {
                       {c.icon === "arabic" ? <span className="font-arabic text-2xl">الله</span> : Icon ? <Icon size={28} strokeWidth={1.5} /> : <BookOpen size={28} strokeWidth={1.5} />}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <span className={`inline-block px-3 py-1 ${a.chipBg} text-brand-dark text-[10px] font-bold uppercase tracking-wider rounded-full mb-2`}>COMMUNITY</span>
-                      <h3 className="font-display text-2xl text-brand-dark leading-tight truncate">{c.title}</h3>
+                      <span className={`inline-block px-3 py-1 ${a.chipBg} text-brand-dark text-[10px] font-bold uppercase tracking-wider rounded-full mb-2`}>{t("communityLabel")}</span>
+                      <h3 className="font-display text-2xl text-brand-dark leading-tight truncate">{l(c, "title")}</h3>
                     </div>
                     <ChevronRight size={20} strokeWidth={1.5} className="text-brand-dark/30 shrink-0" />
                   </div>
@@ -108,23 +111,20 @@ export default function DashboardDesktop() {
               );
             })}
             <div className="rounded-[1.875em] border border-dashed border-[#DAECB8] bg-[#F1F8DE]/40 min-h-[140px] flex items-center justify-center" data-testid="community-placeholder">
-              <div className="text-sm text-brand-dark/40 font-medium tracking-wide">More communities coming soon</div>
+              <div className="text-sm text-brand-dark/40 font-medium tracking-wide">{t("moreCommunitiesSoon")}</div>
             </div>
           </div>
         </section>
-        <div className="text-center pt-2">
-          <a href="/live-classes" data-testid="dashboard-live-classes-link" onClick={(e) => { e.preventDefault(); navigate("/live-classes"); }} className="nav-link inline-block text-base font-medium text-brand-dark">Live Classes</a>
-        </div>
       </main>
       <footer className="border-t border-brand-form-border/20 mt-6">
         <div className="max-w-7xl mx-auto px-10 py-6 flex flex-row items-center justify-between gap-3 text-sm text-brand-dark/60">
-          <span className="font-display uppercase tracking-wide text-brand-dark/80">Markaz Al Salam Academy</span>
+          <span className="font-display uppercase tracking-wide text-brand-dark/80">{t("brandAcademy")}</span>
           <div className="flex items-center gap-5">
-            <a href="#" className="nav-link hover:text-brand-dark">Privacy Policy</a>
-            <a href="#" className="nav-link hover:text-brand-dark">Terms of Service</a>
-            <a href="#" className="nav-link hover:text-brand-dark">Support</a>
+            <a href="#" className="nav-link hover:text-brand-dark">{t("privacyPolicy")}</a>
+            <a href="#" className="nav-link hover:text-brand-dark">{t("termsOfService")}</a>
+            <a href="#" className="nav-link hover:text-brand-dark">{t("supportLink")}</a>
           </div>
-          <span>© 2026 Markaz Al Salam Academy.</span>
+          <span>{t("copyrightText")}</span>
         </div>
       </footer>
     </div>

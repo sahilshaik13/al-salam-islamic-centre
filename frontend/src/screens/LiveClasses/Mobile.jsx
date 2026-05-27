@@ -11,7 +11,15 @@ import {
 } from "lucide-react";
 import DashboardHeader from "@/components/DashboardHeader";
 import { useApp } from "@/context/AppContext";
+import { getLiveClassDisplay } from "@/lib/liveClassI18n";
 import { useLiveClassFilter } from "./useLiveClassFilter";
+
+const FILTER_KEYS = {
+  all: "allClasses",
+  today: "today",
+  thisWeek: "thisWeek",
+  next7Days: "next7",
+};
 
 const iconBgByAccent = {
   green: "bg-brand-green/40 text-brand-dark",
@@ -22,7 +30,7 @@ const iconBgByAccent = {
 
 export default function LiveClassesMobile() {
   const navigate = useNavigate();
-  const { isRTL } = useApp();
+  const { t, lang, isRTL } = useApp();
   const { filter, setFilter, filters, hero, listed, activeFilter, isEmpty } = useLiveClassFilter();
 
   return (
@@ -40,21 +48,19 @@ export default function LiveClassesMobile() {
             }}
             className="inline-flex items-center gap-1.5 text-xs text-brand-dark/60 font-medium nav-link"
           >
-            Home
+            {t("home")}
           </a>
           <h1 className="font-display m-title-page text-brand-dark uppercase tracking-tight">
-            Live Classes
+            {t("liveClassesPageTitle")}
           </h1>
-          <p className="text-brand-dark/55 text-sm">
-            Join live lessons with our teachers and learn together.
-          </p>
+          <p className="text-brand-dark/55 text-sm">{t("liveClassesDescPage")}</p>
           <button
             data-testid="back-to-dashboard-btn"
             onClick={() => navigate("/dashboard")}
             className="btn-pill ghost py-2 px-4 text-xs w-full"
           >
             {isRTL ? <ArrowRight size={13} /> : <ArrowLeft size={13} />}
-            Back to dashboard
+            {t("backDashboard")}
           </button>
         </div>
 
@@ -69,20 +75,20 @@ export default function LiveClassesMobile() {
                 filter === f.key ? "green" : "ghost"
               }`}
             >
-              {f.label}
+              {t(FILTER_KEYS[f.key] ?? f.key)}
             </button>
           ))}
         </div>
 
         <div className="space-y-5">
-          {hero && <HeroCard session={hero} />}
+          {hero && <HeroCard session={hero} t={t} lang={lang} />}
 
           <div>
             <h3 className="text-lg text-brand-dark mb-1 font-display">
-              {hero ? "More in this view" : activeFilter?.label ?? "Classes"}
+              {hero ? t("moreInView") : t(FILTER_KEYS[activeFilter?.key] ?? "classesLabel")}
             </h3>
             <p className="text-xs text-brand-dark/55 mb-3">
-              {listed.length} class{listed.length === 1 ? "" : "es"} scheduled
+              {t("classesScheduled", { count: listed.length })}
             </p>
 
             {isEmpty ? (
@@ -90,18 +96,18 @@ export default function LiveClassesMobile() {
                 className="bg-white rounded-xl border border-brand-gray-2/60 p-6 text-center text-sm text-brand-dark/55"
                 data-testid="live-classes-empty"
               >
-                No live classes in this period. Try another filter.
+                {t("noClassesInPeriod")}
               </div>
             ) : (
               <div className="bg-white rounded-xl shadow-sm p-2 border border-brand-gray-2/60">
                 <div className="space-y-2">
                   {listed.map((u) => (
-                    <UpcomingItem key={u.id} u={u} />
+                    <UpcomingItem key={u.id} u={u} lang={lang} t={t} />
                   ))}
                 </div>
                 <div className="mt-3 text-center pb-1">
                   <button type="button" className="btn-pill ghost py-1.5 px-4 text-xs w-full">
-                    View all scheduled classes
+                    {t("viewAllScheduled")}
                     <ChevronDown size={12} strokeWidth={1.7} />
                   </button>
                 </div>
@@ -114,7 +120,9 @@ export default function LiveClassesMobile() {
   );
 }
 
-function HeroCard({ session }) {
+function HeroCard({ session, t, lang }) {
+  const d = getLiveClassDisplay(session, lang);
+
   return (
     <div
       className="bg-white rounded-xl p-4 shadow-sm relative overflow-hidden border border-brand-gray-2/60"
@@ -124,23 +132,23 @@ function HeroCard({ session }) {
       <div className="relative">
         <div className="flex items-center gap-2 mb-3">
           <span className="text-[10px] font-bold tracking-wider text-brand-dark/55 uppercase">
-            {session.isLive ? "Today's Live Class" : "Featured class"}
+            {session.isLive ? t("todayLive") : t("featuredClass")}
           </span>
-          {session.isLive && <span className="chip pink text-[9px] font-bold">LIVE</span>}
+          {session.isLive && <span className="chip pink text-[9px] font-bold">{t("live")}</span>}
         </div>
-        <h2 className="text-xl text-brand-dark mb-4 font-display">{session.title}</h2>
+        <h2 className="text-xl text-brand-dark mb-4 font-display">{d.title}</h2>
         <div className="space-y-4">
           <div className="flex items-center gap-2">
-            <img src={session.teacherAvatar} alt="Teacher" className="w-10 h-10 rounded-full object-cover" />
+            <img src={session.teacherAvatar} alt={t("teacherAlt")} className="w-10 h-10 rounded-full object-cover" />
             <div>
-              <div className="font-medium text-brand-dark text-sm">{session.teacher}</div>
-              <div className="text-xs text-brand-dark/55">{session.teacherRole}</div>
+              <div className="font-medium text-brand-dark text-sm">{d.teacher}</div>
+              <div className="text-xs text-brand-dark/55">{d.teacherRole}</div>
             </div>
           </div>
           <div className="space-y-2">
-            <InfoRow icon={Calendar} title={session.date} sub={session.dateLong} />
-            <InfoRow icon={Clock} title={session.time} sub="(Oman Time)" />
-            <InfoRow icon={Users} title={String(session.studentsJoining)} sub="Students joining" />
+            <InfoRow icon={Calendar} title={d.date} sub={d.dateLong} />
+            <InfoRow icon={Clock} title={session.time} sub={t("omanTime")} />
+            <InfoRow icon={Users} title={String(session.studentsJoining)} sub={t("studentsJoining")} />
           </div>
           <div className="flex flex-col gap-2 pt-1">
             <button
@@ -148,7 +156,7 @@ function HeroCard({ session }) {
               data-testid="hero-join-class-btn"
               className="w-full py-2.5 px-3 bg-[#DAECB8] text-brand-dark rounded-xl font-medium flex items-center justify-center gap-2 text-sm"
             >
-              Join class
+              {t("joinClass")}
               <ArrowRight size={14} strokeWidth={1.8} />
             </button>
             <button
@@ -156,13 +164,13 @@ function HeroCard({ session }) {
               className="w-full py-2.5 px-3 bg-white border border-brand-gray-2 text-brand-dark rounded-xl font-medium flex items-center justify-center gap-2 text-sm"
             >
               <Calendar size={14} strokeWidth={1.6} />
-              Add to calendar
+              {t("addCalendar")}
             </button>
             <button
               type="button"
               className="w-full py-2.5 px-3 bg-white border border-brand-gray-2 text-brand-dark rounded-xl font-medium flex items-center justify-center gap-2 text-sm"
             >
-              View class details
+              {t("viewClassDetails")}
               <ArrowRight size={14} strokeWidth={1.7} />
             </button>
           </div>
@@ -184,8 +192,10 @@ function InfoRow({ icon: Icon, title, sub }) {
   );
 }
 
-function UpcomingItem({ u }) {
+function UpcomingItem({ u, t, lang }) {
   const a = iconBgByAccent[u.accent] || iconBgByAccent.green;
+  const d = getLiveClassDisplay(u, lang);
+
   return (
     <div
       className="flex flex-col gap-3 p-3 rounded-xl border border-brand-gray-2"
@@ -196,11 +206,11 @@ function UpcomingItem({ u }) {
           <BookOpen size={18} strokeWidth={1.6} />
         </div>
         <div className="min-w-0 flex-1">
-          <h4 className="font-medium text-brand-dark text-sm">{u.title}</h4>
-          <p className="text-xs text-brand-dark/55">{u.teacher}</p>
-          {u.category && (
+          <h4 className="font-medium text-brand-dark text-sm">{d.title}</h4>
+          <p className="text-xs text-brand-dark/55">{d.teacher}</p>
+          {d.category && (
             <span className="text-[9px] font-bold uppercase tracking-wider text-brand-dark/45 mt-0.5 inline-block">
-              {u.category}
+              {d.category}
             </span>
           )}
         </div>
@@ -209,15 +219,15 @@ function UpcomingItem({ u }) {
         <div className="flex items-center gap-1.5 text-xs">
           <Calendar size={12} strokeWidth={1.6} className="text-brand-dark/55" />
           <div>
-            <div className="font-medium text-brand-dark">{u.date}</div>
-            <div className="text-brand-dark/55 text-[10px]">{u.dateLong}</div>
+            <div className="font-medium text-brand-dark">{d.date}</div>
+            <div className="text-brand-dark/55 text-[10px]">{d.dateLong}</div>
           </div>
         </div>
         <div className="flex items-center gap-1.5 text-xs">
           <Clock size={12} strokeWidth={1.6} className="text-brand-dark/55" />
           <div>
             <div className="font-medium text-brand-dark">{u.time}</div>
-            <div className="text-brand-dark/55 text-[10px]">(Oman Time)</div>
+            <div className="text-brand-dark/55 text-[10px]">{t("omanTime")}</div>
           </div>
         </div>
       </div>
@@ -229,14 +239,14 @@ function UpcomingItem({ u }) {
             u.canJoin ? "" : "opacity-60 cursor-not-allowed"
           }`}
         >
-          Join class
+          {t("joinClass")}
           <ArrowRight size={11} strokeWidth={1.8} />
         </button>
         <button
           type="button"
           className="px-3 py-1.5 bg-white border border-brand-gray-2 text-brand-dark/75 rounded-lg text-xs font-medium flex items-center justify-center gap-1"
         >
-          View details
+          {t("viewDetails")}
           <ArrowRight size={11} strokeWidth={1.7} />
         </button>
       </div>

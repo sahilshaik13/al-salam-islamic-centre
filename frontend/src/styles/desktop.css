@@ -156,13 +156,70 @@
 
 /* --- Shared components (em/rem — tuned for 12.8px root) --- */
 .viewport-desktop .btn-pill {
-  font-size: 0.875rem;
-  padding: 0.45em 1.1em;
+  font-size: 1rem;
+  padding: 0.65em 1.5em;
+  gap: 0.625rem;
+  min-height: 2.75rem;
 }
 
 .viewport-desktop .btn-pill .pill-icon {
-  width: 2.2em;
-  height: 2.2em;
+  width: 2.4em;
+  height: 2.4em;
+}
+
+/* Tailwind size utilities on pills — keep targets readable on compact desktop root */
+.viewport-desktop .btn-pill.text-sm {
+  font-size: 0.9375rem;
+}
+
+.viewport-desktop .btn-pill.text-\[15px\] {
+  font-size: 15px;
+}
+
+.viewport-desktop .btn-pill.py-2 {
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+  min-height: 2.5rem;
+}
+
+.viewport-desktop .btn-pill.py-2\.5 {
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
+  min-height: 2.65rem;
+}
+
+.viewport-desktop .btn-pill.py-3,
+.viewport-desktop .btn-pill.py-3\.5 {
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
+  min-height: 2.85rem;
+}
+
+.viewport-desktop .btn-pill.px-5 {
+  padding-left: 1.35rem;
+  padding-right: 1.35rem;
+}
+
+.viewport-desktop .btn-pill.px-6 {
+  padding-left: 1.6rem;
+  padding-right: 1.6rem;
+}
+
+.viewport-desktop .btn-pill.px-8 {
+  padding-left: 2rem;
+  padding-right: 2rem;
+}
+
+.viewport-desktop .btn-pill.px-10 {
+  padding-left: 2.35rem;
+  padding-right: 2.35rem;
+}
+
+/* Icons inside pill buttons (override global 0.8× SVG shrink) */
+.viewport-desktop .btn-pill svg {
+  width: 1.125rem !important;
+  height: 1.125rem !important;
+  flex-shrink: 0;
 }
 
 .viewport-desktop .input-soft {
