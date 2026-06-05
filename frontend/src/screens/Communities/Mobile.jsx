@@ -134,16 +134,17 @@ export default function CommunitiesMobile() {
                   <div className="community-card-actions flex gap-2">
                     <button
                       data-testid={`join-${c.id}-btn`}
+                      onClick={() => navigate("/dashboard")}
                       className={`flex-1 ${a.joinBg} text-brand-dark font-medium py-2.5 px-3 rounded-full flex items-center justify-center gap-2 text-sm transition-all duration-700 ease`}
                     >
                       <Users size={14} strokeWidth={1.7} /> {t("joinCommunity")}
                     </button>
                     <button
                       data-testid={`view-${c.id}-btn`}
-                      onClick={() => navigate("/invite-result")}
+                      onClick={() => navigate("/invite-result", { state: { communityId: c.id } })}
                       className={`flex-1 bg-white border-2 ${a.border} text-brand-dark font-medium py-2.5 px-3 rounded-full text-sm transition-all duration-700`}
                     >
-                      View details
+                      {t("viewDetails")}
                     </button>
                   </div>
                 </div>

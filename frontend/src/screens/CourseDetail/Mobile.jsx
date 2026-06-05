@@ -44,16 +44,16 @@ export default function CourseDetailMobile() {
       <main className="m-page w-full">
         <div className="flex items-center gap-3 text-xs mb-4 breadcrumb-scroll">
           <a
-            href="/my-courses"
-            data-testid="back-to-my-courses-link"
+            href="/dashboard"
+            data-testid="back-to-dashboard-link"
             onClick={(e) => {
               e.preventDefault();
-              navigate("/my-courses");
+              navigate("/dashboard");
             }}
             className="inline-flex items-center gap-1.5 text-brand-dark/65 font-medium whitespace-nowrap shrink-0"
           >
             {isRTL ? <ArrowLeft size={14} className="rotate-180" /> : <ArrowLeft size={14} />}
-            {t("backCourses")}
+            {t("backDashboard")}
           </a>
         </div>
 

@@ -2,10 +2,11 @@ import React from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { LayoutGrid, CalendarClock } from "lucide-react";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import Logo from "@/components/Logo";
 import { useApp } from "@/context/AppContext";
 
 export default function DashboardHeaderDesktop() {
-  const { t, user, lang } = useApp();
+  const { t, user } = useApp();
   const navigate = useNavigate();
 
   const links = [
@@ -18,28 +19,17 @@ export default function DashboardHeaderDesktop() {
       data-testid="dashboard-header"
       className="w-full bg-white sticky top-0 z-40 border-b border-brand-form-border/20"
     >
-      <div className="max-w-[1200px] mx-auto px-10 h-[72px] flex items-center justify-between gap-6">
+      <div className="max-w-[1200px] mx-auto w-full min-w-0 px-4 sm:px-6 lg:px-10 h-[76px] flex items-center gap-3 sm:gap-4 lg:gap-6 overflow-hidden">
         <button
           onClick={() => navigate("/dashboard")}
           data-testid="brand-tile"
-          className="flex items-center gap-3 group shrink-0"
+          className="flex items-center min-w-0 h-[60px] max-w-[min(42vw,220px)] sm:max-w-[200px] lg:max-w-[220px] transition-transform duration-500 hover:-translate-y-0.5"
+          aria-label={t("brandShort")}
         >
-          <div className="w-11 h-11 rounded-[0.9em] bg-[#DAECB8] flex items-center justify-center shrink-0 transition-transform duration-500 group-hover:-translate-y-0.5">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 3 L4 8 L12 13 L20 8 Z" stroke="#0E0F11" strokeWidth="1.4" strokeLinejoin="round" />
-              <path d="M4 12 L12 17 L20 12" stroke="#0E0F11" strokeWidth="1.4" strokeLinejoin="round" />
-              <path d="M4 16 L12 21 L20 16" stroke="#0E0F11" strokeWidth="1.4" strokeLinejoin="round" />
-            </svg>
-          </div>
-          <div className="flex flex-col leading-tight items-start">
-            <span className="font-arabic text-[18px] font-bold text-brand-dark">{t("brandArabic")}</span>
-            <span className="text-[9px] tracking-[0.2em] text-brand-dark/55 font-semibold uppercase">
-              {t("brandShort")}
-            </span>
-          </div>
+          <Logo constrained />
         </button>
 
-        <nav className="flex items-center gap-10">
+        <nav className="flex items-center justify-center gap-5 lg:gap-8 xl:gap-10 flex-1 min-w-0 shrink-0">
           {links.map((l) => (
             <NavLink
               key={l.to}
@@ -66,7 +56,7 @@ export default function DashboardHeaderDesktop() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 lg:gap-4 shrink-0">
           <LanguageSwitcher variant="plain" />
           <button onClick={() => navigate("/profile")} className="relative shrink-0" aria-label={t("openProfile")}>
             <img

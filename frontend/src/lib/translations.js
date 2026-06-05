@@ -8,7 +8,6 @@ export const translations = {
     // Common nav
     home: "Home",
     dashboard: "Dashboard",
-    myCourses: "My Courses",
     communities: "Communities",
     schedule: "Schedule",
     liveClasses: "Live Classes",
@@ -127,11 +126,8 @@ export const translations = {
     goDiscussion: "Go to Community Discussion",
     membersActive: "Members • Last active",
 
-    // Screen 8
-    myCoursesTitle: "Qur'an Community: My Courses",
     resumeCourse: "Resume course",
     completed: "Completed",
-    backCourses: "Back to My Courses",
 
     // Screen 9
     yourProgress: "Your progress",
@@ -216,7 +212,6 @@ export const translations = {
     hrs: "Hrs",
     min: "Min",
     sec: "Sec",
-    backToMyCourses: "Back to My Courses",
     courseIntro:
       "A beautiful introduction to the words of Allah through short surahs from Juz Amma with understanding and practice.",
     quranTeacher: "Qur'an Teacher",
@@ -293,7 +288,6 @@ export const translations = {
     levelLabel: "Level {{level}}",
     lessonsProgress: "{{done}} / {{total}} Lessons",
     resume: "Resume course",
-    myCoursesPageTitle: "Qur'an Community: My Courses",
     liveClassesPageTitle: "Live Classes",
     liveClassesSubtitle: "Join live lessons with our teachers and learn together.",
     backToDashboard: "Back to dashboard",
@@ -340,7 +334,6 @@ export const translations = {
 
     home: "الرئيسية",
     dashboard: "لوحة التحكم",
-    myCourses: "دوراتي",
     communities: "المجتمعات",
     schedule: "الجدول",
     liveClasses: "الفصول المباشرة",
@@ -451,10 +444,8 @@ export const translations = {
     goDiscussion: "الذهاب إلى نقاش المجتمع",
     membersActive: "أعضاء • آخر نشاط",
 
-    myCoursesTitle: "مجتمع القرآن: دوراتي",
     resumeCourse: "استئناف الدورة",
     completed: "مكتمل",
-    backCourses: "العودة إلى دوراتي",
 
     yourProgress: "تقدمك",
     percentComplete: "مكتمل",
@@ -531,7 +522,6 @@ export const translations = {
     hrs: "ساعة",
     min: "دقيقة",
     sec: "ثانية",
-    backToMyCourses: "العودة إلى دوراتي",
     courseIntro:
       "مقدمة جميلة لكلام الله من خلال سور قصيرة من جزء عم مع الفهم والتطبيق.",
     quranTeacher: "معلّم القرآن",
@@ -608,7 +598,6 @@ export const translations = {
     levelLabel: "المستوى {{level}}",
     lessonsProgress: "{{done}} / {{total}} دروس",
     resume: "استئناف الدورة",
-    myCoursesPageTitle: "مجتمع القرآن: دوراتي",
     liveClassesPageTitle: "الفصول المباشرة",
     liveClassesSubtitle: "انضم إلى الدروس المباشرة مع معلمينا وتعلّم معاً.",
     backToDashboard: "العودة إلى لوحة التحكم",

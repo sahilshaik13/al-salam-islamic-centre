@@ -1,5 +1,5 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import {
   BookOpen,
   Calendar,
@@ -16,10 +16,15 @@ import {
 import AuthHeader from "@/components/AuthHeader";
 import { AmbientGlows, CornerLeaf } from "@/components/Decor";
 import { useApp } from "@/context/AppContext";
+import { communities } from "@/data/mockData";
 
 export default function InviteResultDesktop() {
-  const { user } = useApp();
+  const { user, t, l } = useApp();
   const navigate = useNavigate();
+  const location = useLocation();
+  const communityId = location.state?.communityId ?? "quran";
+  const community = communities.find((c) => c.id === communityId) ?? communities[0];
+  const goDashboard = () => navigate("/dashboard");
 
   return (
     <div className="page-surface min-h-screen flex flex-col bg-[#F7FBFC]" data-testid="invite-screen">
@@ -39,7 +44,7 @@ export default function InviteResultDesktop() {
 
       <main className="flex-grow max-w-[1200px] mx-auto w-full px-10 py-14 relative z-10">
         <h1 className="font-display text-[4.2rem] leading-[1.05] tracking-tight uppercase text-brand-dark text-center mb-14">
-          Community Invitation
+          {t("communityInvitation")}
         </h1>
 
         <div className="bg-white rounded-[1.875em] border border-brand-green/30 shadow-sm p-8 max-w-4xl mx-auto" data-testid="invite-card">
@@ -50,22 +55,26 @@ export default function InviteResultDesktop() {
               </div>
               <div className="flex-1">
                 <span className="inline-block bg-brand-pink/60 text-brand-dark text-[10px] font-bold uppercase tracking-wider py-1 px-3 rounded-full mb-2">
-                  INVITED COMMUNITY
+                  {t("invitedCommunity")}
                 </span>
-                <h3 className="font-display text-3xl text-brand-dark mb-2">Qur'an Foundations</h3>
+                <h3 className="font-display text-3xl text-brand-dark mb-2">
+                  {l(community, "title")} — {l(community, "subtitle")}
+                </h3>
                 <div className="flex flex-wrap items-center gap-2 text-sm text-brand-dark/70 mb-3">
-                  <span>Beginner</span>
+                  <span>{community.level}</span>
                   <span className="w-1 h-1 bg-brand-gray rounded-full" />
-                  <span>Ages 10+</span>
+                  <span>
+                    {t("age")} {community.age}
+                  </span>
                 </div>
-                <p className="text-brand-dark/80 text-sm leading-relaxed max-w-lg">
-                  A structured journey to build a strong Qur'an recitation foundation with tajweed, memorization, and meaning.
-                </p>
+                <p className="text-brand-dark/80 text-sm leading-relaxed max-w-lg">{t("foundationDesc")}</p>
               </div>
               <div className="flex flex-col gap-3 items-end text-sm text-brand-dark/80 shrink-0">
                 <div className="flex items-center gap-2">
                   <BookOpen size={16} className="text-brand-blue" strokeWidth={1.6} />
-                  <span className="font-semibold">15 Lessons</span>
+                  <span className="font-semibold">
+                    {community.totalLessons} {t("lessons")}
+                  </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Clock size={16} className="text-brand-blue" strokeWidth={1.6} />
@@ -82,15 +91,19 @@ export default function InviteResultDesktop() {
           </div>
 
           <div className="flex flex-row gap-3 mb-6">
-            <button data-testid="join-invited-btn" className="flex-1 btn-pill green py-3 text-[15px]">
-              <UserPlus size={16} strokeWidth={1.7} /> Join invited community
+            <button
+              data-testid="join-invited-btn"
+              onClick={goDashboard}
+              className="flex-1 btn-pill green py-3 text-[15px]"
+            >
+              <UserPlus size={16} strokeWidth={1.7} /> {t("joinInvited")}
             </button>
             <button
               data-testid="go-to-dashboard-btn"
-              onClick={() => navigate("/dashboard")}
+              onClick={goDashboard}
               className="flex-1 btn-pill ghost py-3 text-[15px]"
             >
-              <Home size={16} strokeWidth={1.7} className="text-brand-dark/50" /> Go to dashboard
+              <Home size={16} strokeWidth={1.7} className="text-brand-dark/50" /> {t("goDashboard")}
             </button>
           </div>
 

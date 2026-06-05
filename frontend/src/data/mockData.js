@@ -464,6 +464,7 @@ export const dashboardCommunities = [
     accent: "green",
     members: 142,
     lastActive: "2h ago",
+    courseIds: ["quran", "aqeedah", "hadith", "manners"],
   },
   {
     id: "indian-community",
@@ -473,6 +474,7 @@ export const dashboardCommunities = [
     accent: "pink",
     members: 356,
     lastActive: "10m ago",
+    courseIds: ["quran", "aqeedah", "manners"],
   },
   {
     id: "spanish-community",
@@ -482,6 +484,7 @@ export const dashboardCommunities = [
     accent: "blue",
     members: 218,
     lastActive: "1h ago",
+    courseIds: ["quran", "hadith"],
   },
   {
     id: "new-muslim",
@@ -491,6 +494,7 @@ export const dashboardCommunities = [
     accent: "peach",
     members: 198,
     lastActive: "30m ago",
+    courseIds: ["aqeedah", "manners"],
   },
   {
     id: "quran-community",
@@ -500,8 +504,17 @@ export const dashboardCommunities = [
     accent: "neutral",
     members: 412,
     lastActive: "5m ago",
+    courseIds: ["quran"],
   },
 ];
+
+export function getDashboardCommunityCourses(dashboardCommunityId) {
+  const entry = dashboardCommunities.find((c) => c.id === dashboardCommunityId);
+  if (!entry?.courseIds?.length) return [];
+  return entry.courseIds
+    .map((id) => communities.find((c) => c.id === id))
+    .filter(Boolean);
+}
 
 export const courseModules = [
   {

@@ -15,7 +15,6 @@ import Onboarding from "@/screens/Onboarding";
 import Communities from "@/screens/Communities";
 import InviteResult from "@/screens/InviteResult";
 import Dashboard from "@/screens/Dashboard";
-import MyCourses from "@/screens/MyCourses";
 import CourseDetail from "@/screens/CourseDetail";
 import LessonPlayer from "@/screens/LessonPlayer";
 import TestAttempt from "@/screens/TestAttempt";
@@ -35,7 +34,7 @@ function ConditionalBottomNav() {
   const { isMobile } = useViewport();
   const location = useLocation();
   const path = location.pathname;
-  const authedPrefixes = ["/dashboard", "/my-courses", "/course", "/live-classes", "/profile"];
+  const authedPrefixes = ["/dashboard", "/course", "/live-classes", "/profile"];
   const show = authedPrefixes.some((p) => path === p || path.startsWith(p + "/") || path === p);
   if (!isMobile || !show) return null;
   return <MobileBottomNav />;
@@ -61,7 +60,6 @@ function App() {
             <Route path="/communities" element={T(<Communities />)} />
             <Route path="/invite-result" element={T(<InviteResult />)} />
             <Route path="/dashboard" element={T(<Dashboard />)} />
-            <Route path="/my-courses" element={T(<MyCourses />)} />
             <Route path="/course/:id" element={T(<CourseDetail />)} />
             <Route path="/course/:id/lesson/:lessonId" element={T(<LessonPlayer />)} />
             <Route path="/course/:id/test/:testId" element={T(<TestAttempt />)} />

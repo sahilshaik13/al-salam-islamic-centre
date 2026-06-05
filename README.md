@@ -128,8 +128,7 @@ uvicorn server:app --reload --port 8000
 | `/onboarding` | Onboarding |
 | `/communities` | Communities |
 | `/invite-result` | Invite result |
-| `/dashboard` | Dashboard |
-| `/my-courses` | My courses |
+| `/dashboard` | Dashboard (communities & courses) |
 | `/course/:id` | Course detail (modules & lessons) |
 | `/course/:id/lesson/:lessonId` | Lesson player |
 | `/course/:id/test/:testId` | Test attempt |
@@ -158,7 +157,7 @@ Test mobile in DevTools with **iPhone SE** (375×667) or a viewport under 768px 
 
 ### Mobile bottom navigation
 
-Shown on: `/dashboard`, `/my-courses`, `/course/*`, `/live-classes`, `/profile`.
+Shown on: `/dashboard`, `/course/*`, `/live-classes`, `/profile`.
 
 ## Tech stack
 

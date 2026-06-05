@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
-import { LayoutGrid, CalendarClock, Menu, X, GraduationCap, User2, LogOut } from "lucide-react";
+import { LayoutGrid, CalendarClock, Menu, X, User2, LogOut } from "lucide-react";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import Logo from "@/components/Logo";
 import { useApp } from "@/context/AppContext";
 
 export default function DashboardHeaderMobile() {
-  const { t, user, lang } = useApp();
+  const { t, user } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
   const [open, setOpen] = useState(false);
@@ -24,27 +25,14 @@ export default function DashboardHeaderMobile() {
         data-testid="dashboard-header"
         className="w-full bg-white sticky top-0 z-40 border-b border-brand-form-border/20"
       >
-        <div className="mx-auto px-4 h-[56px] flex items-center justify-between gap-2 max-w-full">
+        <div className="mx-auto w-full min-w-0 px-4 h-[60px] flex items-center justify-between gap-2 overflow-hidden">
           <button
             onClick={() => navigate("/dashboard")}
             data-testid="brand-tile"
-            className="flex items-center gap-2 group shrink-0 min-w-0"
+            className="flex items-center min-w-0 h-[46px] max-w-[min(52vw,198px)]"
+            aria-label={t("brandShort")}
           >
-            <div className="w-9 h-9 rounded-[0.75em] bg-[#DAECB8] flex items-center justify-center shrink-0">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M12 3 L4 8 L12 13 L20 8 Z" stroke="#0E0F11" strokeWidth="1.4" strokeLinejoin="round" />
-                <path d="M4 12 L12 17 L20 12" stroke="#0E0F11" strokeWidth="1.4" strokeLinejoin="round" />
-                <path d="M4 16 L12 21 L20 16" stroke="#0E0F11" strokeWidth="1.4" strokeLinejoin="round" />
-              </svg>
-            </div>
-            <div className="flex flex-col leading-tight items-start min-w-0">
-              <span className="font-arabic text-[14px] font-bold text-brand-dark truncate max-w-[140px]">
-                {t("brandArabic")}
-              </span>
-              <span className="text-[7px] tracking-[0.12em] text-brand-dark/55 font-semibold uppercase truncate max-w-[140px]">
-                {lang === "ar" ? t("brandShort") : t("brandShort")}
-              </span>
-            </div>
+            <Logo constrained />
           </button>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -91,7 +79,6 @@ export default function DashboardHeaderMobile() {
             <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
               {[
                 { to: "/dashboard", label: t("dashboard"), icon: LayoutGrid },
-                { to: "/my-courses", label: t("myCourses"), icon: GraduationCap },
                 { to: "/live-classes", label: t("liveClasses"), icon: CalendarClock },
                 { to: "/profile", label: t("profile"), icon: User2 },
               ].map((l) => (

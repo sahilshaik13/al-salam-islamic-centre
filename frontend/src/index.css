@@ -423,6 +423,81 @@
     transform: rotate(-45deg);
   }
 
+  /* Dashboard community courses dropdown */
+  .community-dropdown-panel {
+    transition:
+      opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-origin: top center;
+  }
+
+  .community-dropdown-panel[data-open="false"] {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  .community-dropdown-panel[data-open="true"] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .community-courses-track {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 1rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 0.25rem;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(14, 15, 17, 0.18) transparent;
+  }
+
+  .community-courses-track::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .community-courses-track::-webkit-scrollbar-thumb {
+    background: rgba(14, 15, 17, 0.16);
+    border-radius: 9999px;
+  }
+
+  .community-course-card {
+    flex: 0 0 auto;
+    width: min(82vw, 17.5rem);
+    scroll-snap-align: start;
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  .community-courses-track[data-open="true"] .community-course-card {
+    animation: community-course-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--course-delay, 0ms);
+  }
+
+  @keyframes community-course-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .community-dropdown-panel,
+    .community-courses-track[data-open="true"] .community-course-card {
+      transition: none;
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
+  }
+
   /* Mobile bottom nav — visibility controlled in mobile.css / desktop.css */
   .mobile-bottom-nav {
     position: fixed;

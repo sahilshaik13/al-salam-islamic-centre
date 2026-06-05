@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { BookOpen, Heart, Globe, Calendar, ScreenShare, ChevronRight } from "lucide-react";
+import { Calendar, ScreenShare } from "lucide-react";
 import DashboardHeader from "@/components/DashboardHeader";
+import DashboardCommunityCard from "@/components/DashboardCommunityCard";
 import { liveClass, dashboardCommunities } from "@/data/mockData";
 import { useApp } from "@/context/AppContext";
 import { pickLocalized } from "@/lib/i18n";
+import { useDashboardCommunityExpand } from "@/hooks/useDashboardCommunityExpand";
 
 function useCountdown() {
   const [seconds, setSeconds] = useState(() => 24 * 60 + 33);
@@ -18,19 +20,11 @@ function useCountdown() {
   return [h, m, s].map((n) => n.toString().padStart(2, "0"));
 }
 
-const accentMap = {
-  green: { iconBg: "bg-[#DAECB8]", chipBg: "bg-[#DAECB8]" },
-  pink: { iconBg: "bg-[#FAD8DF]", chipBg: "bg-[#FAD8DF]" },
-  blue: { iconBg: "bg-[#AEDBE1]", chipBg: "bg-[#AEDBE1]" },
-  peach: { iconBg: "bg-[#F6D6C8]", chipBg: "bg-[#F6D6C8]" },
-  neutral: { iconBg: "bg-[#E9EBF2]", chipBg: "bg-[#E9EBF2]" },
-};
-const iconMap = { "book-open": BookOpen, heart: Heart, globe: Globe, arabic: null };
-
 export default function DashboardDesktop() {
   const navigate = useNavigate();
-  const { t, l, lang } = useApp();
+  const { t, lang } = useApp();
   const [hh, mm, ss] = useCountdown();
+  const { expandedCommunityId, toggleCommunity } = useDashboardCommunityExpand();
 
   return (
     <div className="page-surface min-h-screen flex flex-col bg-[#faf9fb]" data-testid="dashboard-screen">
@@ -92,24 +86,14 @@ export default function DashboardDesktop() {
             </button>
           </div>
           <div className="grid grid-cols-1 gap-6">
-            {dashboardCommunities.map((c) => {
-              const a = accentMap[c.accent];
-              const Icon = iconMap[c.icon];
-              return (
-                <div key={c.id} data-testid={`community-card-${c.id}`} onClick={() => navigate("/my-courses")} className="card-interactive bg-white rounded-[1.875em] p-6 border border-gray-100 shadow-sm cursor-pointer">
-                  <div className="flex items-center gap-5">
-                    <div className={`w-16 h-16 rounded-[1.5em] ${a.iconBg} text-brand-dark flex items-center justify-center flex-shrink-0`}>
-                      {c.icon === "arabic" ? <span className="font-arabic text-2xl">الله</span> : Icon ? <Icon size={28} strokeWidth={1.5} /> : <BookOpen size={28} strokeWidth={1.5} />}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <span className={`inline-block px-3 py-1 ${a.chipBg} text-brand-dark text-[10px] font-bold uppercase tracking-wider rounded-full mb-2`}>{t("communityLabel")}</span>
-                      <h3 className="font-display text-2xl text-brand-dark leading-tight truncate">{l(c, "title")}</h3>
-                    </div>
-                    <ChevronRight size={20} strokeWidth={1.5} className="text-brand-dark/30 shrink-0" />
-                  </div>
-                </div>
-              );
-            })}
+            {dashboardCommunities.map((c) => (
+              <DashboardCommunityCard
+                key={c.id}
+                community={c}
+                expanded={expandedCommunityId === c.id}
+                onToggle={() => toggleCommunity(c.id)}
+              />
+            ))}
             <div className="rounded-[1.875em] border border-dashed border-[#DAECB8] bg-[#F1F8DE]/40 min-h-[140px] flex items-center justify-center" data-testid="community-placeholder">
               <div className="text-sm text-brand-dark/40 font-medium tracking-wide">{t("moreCommunitiesSoon")}</div>
             </div>

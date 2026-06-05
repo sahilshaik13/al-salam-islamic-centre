@@ -1,5 +1,5 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import {
   BookOpen,
   Calendar,
@@ -16,10 +16,15 @@ import {
 import AuthHeader from "@/components/AuthHeader";
 import { AmbientGlows } from "@/components/Decor";
 import { useApp } from "@/context/AppContext";
+import { communities } from "@/data/mockData";
 
 export default function InviteResultMobile() {
-  const { user } = useApp();
+  const { user, t, l } = useApp();
   const navigate = useNavigate();
+  const location = useLocation();
+  const communityId = location.state?.communityId ?? "quran";
+  const community = communities.find((c) => c.id === communityId) ?? communities[0];
+  const goDashboard = () => navigate("/dashboard");
 
   return (
     <div className="page-surface bg-[#F7FBFC]" data-testid="invite-screen">
@@ -37,7 +42,7 @@ export default function InviteResultMobile() {
 
       <main className="m-page relative z-10 w-full">
         <h1 className="font-display m-title-page tracking-tight uppercase text-brand-dark text-center mb-4">
-          Community Invitation
+          {t("communityInvitation")}
         </h1>
 
         <div className="auth-card-mobile w-full bg-white border border-brand-green/30 shadow-sm" data-testid="invite-card">
@@ -48,22 +53,24 @@ export default function InviteResultMobile() {
               </div>
               <div>
                 <span className="inline-block bg-brand-pink/60 text-brand-dark text-[9px] font-bold uppercase tracking-wider py-0.5 px-2 rounded-full mb-1">
-                  INVITED COMMUNITY
+                  {t("invitedCommunity")}
                 </span>
-                <h3 className="font-display text-xl text-brand-dark mb-1">Qur'an Foundations</h3>
+                <h3 className="font-display text-xl text-brand-dark mb-1">
+                  {l(community, "title")} — {l(community, "subtitle")}
+                </h3>
                 <div className="flex flex-wrap items-center gap-2 text-xs text-brand-dark/70 mb-2">
-                  <span>Beginner</span>
+                  <span>{community.level}</span>
                   <span className="w-1 h-1 bg-brand-gray rounded-full" />
-                  <span>Ages 10+</span>
+                  <span>{t("age")} {community.age}</span>
                 </div>
-                <p className="text-brand-dark/80 text-xs leading-relaxed">
-                  A structured journey to build a strong Qur'an recitation foundation with tajweed, memorization, and meaning.
-                </p>
+                <p className="text-brand-dark/80 text-xs leading-relaxed">{t("foundationDesc")}</p>
               </div>
               <div className="flex gap-4 text-xs text-brand-dark/80">
                 <div className="flex items-center gap-1.5">
                   <BookOpen size={14} className="text-brand-blue" strokeWidth={1.6} />
-                  <span className="font-semibold">15 Lessons</span>
+                  <span className="font-semibold">
+                    {community.totalLessons} {t("lessons")}
+                  </span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <Clock size={14} className="text-brand-blue" strokeWidth={1.6} />
@@ -80,15 +87,19 @@ export default function InviteResultMobile() {
           </div>
 
           <div className="flex flex-col gap-2 mb-4">
-            <button data-testid="join-invited-btn" className="w-full btn-pill green py-2.5 text-sm">
-              <UserPlus size={15} strokeWidth={1.7} /> Join invited community
+            <button
+              data-testid="join-invited-btn"
+              onClick={goDashboard}
+              className="w-full btn-pill green py-2.5 text-sm"
+            >
+              <UserPlus size={15} strokeWidth={1.7} /> {t("joinInvited")}
             </button>
             <button
               data-testid="go-to-dashboard-btn"
-              onClick={() => navigate("/dashboard")}
+              onClick={goDashboard}
               className="w-full btn-pill ghost py-2.5 text-sm"
             >
-              <Home size={15} strokeWidth={1.7} className="text-brand-dark/50" /> Go to dashboard
+              <Home size={15} strokeWidth={1.7} className="text-brand-dark/50" /> {t("goDashboard")}
             </button>
           </div>
 

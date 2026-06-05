@@ -55,7 +55,7 @@ const accentStyles = {
 };
 
 export default function CommunitiesDesktop() {
-  const { user } = useApp();
+  const { user, t, l } = useApp();
   const { getCourseProgress, getContinueTarget } = useProgress();
   const navigate = useNavigate();
 
@@ -135,16 +135,17 @@ export default function CommunitiesDesktop() {
                   <div className="flex gap-3">
                     <button
                       data-testid={`join-${c.id}-btn`}
+                      onClick={() => navigate("/dashboard")}
                       className={`flex-1 ${a.joinBg} text-brand-dark font-medium py-3 px-4 rounded-full flex items-center justify-center gap-2 transition-all duration-700 ease`}
                     >
-                      <Users size={15} strokeWidth={1.7} /> Join community
+                      <Users size={15} strokeWidth={1.7} /> {t("joinCommunity")}
                     </button>
                     <button
                       data-testid={`view-${c.id}-btn`}
-                      onClick={() => navigate("/invite-result")}
+                      onClick={() => navigate("/invite-result", { state: { communityId: c.id } })}
                       className={`flex-1 bg-white border-2 ${a.border} text-brand-dark font-medium py-3 px-4 rounded-full hover:bg-gray-50 transition-all duration-700`}
                     >
-                      View details
+                      {t("viewDetails")}
                     </button>
                   </div>
                 </div>

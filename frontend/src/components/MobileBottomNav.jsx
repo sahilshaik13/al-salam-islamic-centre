@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { LayoutGrid, CalendarClock, GraduationCap, User2 } from "lucide-react";
+import { LayoutGrid, CalendarClock, User2 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 
 /* Fixed bottom tab bar — visible on mobile only. */
@@ -15,14 +15,14 @@ export default function MobileBottomNav() {
 
   const tabs = [
     { to: "/dashboard", label: t("home"), icon: LayoutGrid },
-    { to: "/my-courses", label: t("myCourses"), icon: GraduationCap },
     { to: "/live-classes", label: t("liveClasses"), icon: CalendarClock },
     { to: "/profile", label: t("profile"), icon: User2 },
   ];
 
-  // Highlight the relevant tab even when on nested routes
   const isActive = (to) => {
-    if (to === "/my-courses") return location.pathname.startsWith("/course") || location.pathname === "/my-courses";
+    if (to === "/dashboard") {
+      return location.pathname === "/dashboard" || location.pathname.startsWith("/course");
+    }
     return location.pathname === to;
   };
 

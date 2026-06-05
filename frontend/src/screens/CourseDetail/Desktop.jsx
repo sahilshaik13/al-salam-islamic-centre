@@ -44,16 +44,16 @@ export default function CourseDetailDesktop() {
       <main className="flex-grow max-w-[1280px] mx-auto w-full px-10 py-12">
         <div className="flex items-center gap-5 text-sm mb-6 flex-wrap">
           <a
-            href="/my-courses"
-            data-testid="back-to-my-courses-link"
+            href="/dashboard"
+            data-testid="back-to-dashboard-link"
             onClick={(e) => {
               e.preventDefault();
-              navigate("/my-courses");
+              navigate("/dashboard");
             }}
             className="inline-flex items-center gap-2 text-brand-dark/65 hover:text-brand-dark transition-colors duration-500 font-medium"
           >
             {isRTL ? <ArrowLeft size={16} className="rotate-180" /> : <ArrowLeft size={16} />}
-            {t("backCourses")}
+            {t("backDashboard")}
           </a>
         </div>
 
