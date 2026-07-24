@@ -23,7 +23,7 @@ export default function TestAttemptMobile() {
   return (
     <div className="page-surface bg-white" data-testid="test-attempt-screen">
       <DashboardHeader />
-      <section className="bg-[#F7FBFC] border-b border-brand-gray-2 test-progress-mobile">
+      <section className="bg-brand-surface-soft border-b border-brand-gray-2 test-progress-mobile">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="h-10 w-10 rounded-full bg-brand-pink flex items-center justify-center shrink-0">

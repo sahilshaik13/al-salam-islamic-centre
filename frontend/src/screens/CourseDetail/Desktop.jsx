@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import DashboardHeader from "@/components/DashboardHeader";
 import CoursePathTracker, { CourseModuleProgressBadge } from "@/components/CoursePathTracker";
-import { liveClass, communities } from "@/data/mockData";
 import { useApp } from "@/context/AppContext";
 import { useCourseDetailScreen } from "@/hooks/useCourseDetailScreen";
 
@@ -22,8 +21,10 @@ export default function CourseDetailDesktop() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { t, l, isRTL } = useApp();
-  const course = communities.find((c) => c.id === id) || communities[0];
   const {
+    course,
+    loading,
+    error,
     courseModules,
     progress,
     trackerItems,
@@ -35,7 +36,32 @@ export default function CourseDetailDesktop() {
     continueLabel,
     canAccessLesson,
     canAccessTest,
-  } = useCourseDetailScreen(course.id);
+  } = useCourseDetailScreen(id);
+
+  if (loading) {
+    return (
+      <div className="page-surface min-h-screen flex flex-col bg-white" data-testid="course-detail-screen">
+        <DashboardHeader />
+        <main className="flex-grow max-w-[1280px] mx-auto w-full px-10 py-12">
+          <p className="text-brand-dark/55">Loading course…</p>
+        </main>
+      </div>
+    );
+  }
+
+  if (error || !course) {
+    return (
+      <div className="page-surface min-h-screen flex flex-col bg-white" data-testid="course-detail-screen">
+        <DashboardHeader />
+        <main className="flex-grow max-w-[1280px] mx-auto w-full px-10 py-12">
+          <p className="text-red-600 mb-4">{error || "Course not found"}</p>
+          <button type="button" className="btn-pill green" onClick={() => navigate("/dashboard")}>
+            {t("backDashboard")}
+          </button>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="page-surface min-h-screen flex flex-col bg-white" data-testid="course-detail-screen">
@@ -67,9 +93,9 @@ export default function CourseDetailDesktop() {
                 </div>
                 <div>
                   <span className="inline-block px-3 py-1 bg-brand-green/40 text-brand-dark text-xs font-bold rounded-full mb-3 uppercase tracking-wide">
-                    {l(course, "category")}
+                    {course.category || "COURSE"}
                   </span>
-                  <h2 className="font-display text-5xl mb-2 text-brand-dark">{l(course, "title")}</h2>
+                  <h2 className="page-title mb-2">{l(course, "title")}</h2>
                   <p className="text-xl text-brand-dark/65 font-medium">{l(course, "subtitle")}</p>
                 </div>
               </div>
@@ -77,9 +103,13 @@ export default function CourseDetailDesktop() {
                 {t("courseIntro")}
               </p>
               <div className="inline-flex items-center gap-3 bg-white/90 backdrop-blur-sm p-2 pe-4 rounded-full border border-white shadow-sm">
-                <img src={liveClass.teacherAvatar} alt="Teacher" className="w-12 h-12 rounded-full object-cover shadow-sm" />
+                <img
+                  src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&crop=faces"
+                  alt="Teacher"
+                  className="w-12 h-12 rounded-full object-cover shadow-sm"
+                />
                 <div>
-                  <h4 className="font-bold text-sm text-brand-dark">{liveClass.teacher}</h4>
+                  <h4 className="font-bold text-sm text-brand-dark">Course teacher</h4>
                   <p className="text-xs text-brand-dark/60">{t("quranTeacher")}</p>
                 </div>
               </div>
@@ -104,7 +134,7 @@ export default function CourseDetailDesktop() {
           </div>
         </section>
 
-        <h3 className="font-display text-2xl mb-6 text-brand-dark">{t("learningPath")}</h3>
+        <h3 className="section-title mb-5">{t("learningPath")}</h3>
         <div className="flex flex-col gap-4">
           {courseModules.map((mod) => {
             const isOpen = expanded[mod.id];

@@ -19,24 +19,26 @@ import {
   Heart,
   Book,
 } from "lucide-react";
+import { toast } from "sonner";
 import DashboardHeader from "@/components/DashboardHeader";
 import { useApp } from "@/context/AppContext";
-import { communities } from "@/data/mockData";
+import { useDashboardData } from "@/hooks/useDashboardData";
 import { useProgress } from "@/context/ProgressContext";
 
 export default function ProfileMobile() {
   const { user, isRTL, t, l } = useApp();
-  const { getProfileStats, getCourseProgress, getContinueTarget } = useProgress();
+  const { getProfileStats } = useProgress();
+  const { communities, loading } = useDashboardData();
   const profileStats = getProfileStats();
   const navigate = useNavigate();
 
   return (
-    <div className="page-surface bg-[#faf9fb]" data-testid="profile-screen">
+    <div className="page-surface bg-brand-surface" data-testid="profile-screen">
       <DashboardHeader />
 
       <main className="m-page w-full">
         <div className="mb-3 flex justify-between items-center w-full">
-          <h1 className="m-title-page font-display text-brand-dark">{t("profileTitle")}</h1>
+          <h1 className="page-title">{t("profileTitle")}</h1>
           <button
             data-testid="profile-back-btn"
             onClick={() => navigate("/dashboard")}
@@ -62,7 +64,7 @@ export default function ProfileMobile() {
               </button>
             </div>
 
-            <h2 className="m-title-section font-display text-brand-dark mb-1.5">{user.name}</h2>
+            <h2 className="section-title mb-1.5">{user.name}</h2>
             <div className="flex items-center gap-2 justify-center mb-4">
               <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-brand-green/30 text-brand-dark border border-brand-green">
                 Student ID
@@ -76,17 +78,33 @@ export default function ProfileMobile() {
             </button>
 
             <div className="grid grid-cols-2 gap-y-5 gap-x-4 w-full">
-              <StatLine icon={User2} label="Gender" value="Male" />
+              <StatLine
+                icon={User2}
+                label="Gender"
+                value={user.gender === "female" ? "Female" : "Male"}
+              />
+              <StatLine
+                icon={Heart}
+                label="New Muslim"
+                value={user.is_convert ? "Yes" : "No"}
+              />
               <StatLine icon={Phone} label="Phone Number" value={user.phone} />
-              <StatLine icon={Globe} label="Preferred Language" value="English" />
+              <StatLine
+                icon={Globe}
+                label="Preferred Language"
+                value={user.language === "ar" ? "Arabic" : "English"}
+              />
               <StatLine icon={GraduationCap} label="Current Level" value="Intermediate" />
               <StatLine icon={Calendar} label="Member Since" value={user.memberSince} />
             </div>
+            <p className="mt-4 text-[10px] text-brand-dark/50">
+              Gender and convert status are locked after setup.
+            </p>
           </div>
 
           <div className="bg-white rounded-[1.35em] p-5 border border-brand-gray-2/60 shadow-sm w-full text-center" data-testid="overall-progress">
             <div className="flex flex-col items-center mb-5">
-              <h3 className="text-lg font-display text-brand-dark mb-1">Overall progress</h3>
+              <h3 className="section-title mb-1">Overall progress</h3>
               <button className="text-xs font-medium text-brand-dark flex items-center">
                 View progress <ChevronRight size={12} className="ms-0.5" strokeWidth={1.7} />
               </button>
@@ -111,31 +129,27 @@ export default function ProfileMobile() {
 
           <div className="bg-white rounded-[1.35em] p-5 border border-brand-gray-2/60 shadow-sm w-full" data-testid="enrolled-communities">
             <div className="flex flex-col items-center text-center mb-5">
-              <h3 className="text-lg font-display text-brand-dark mb-1">Enrolled communities</h3>
+              <h3 className="section-title mb-1">Enrolled communities</h3>
               <button className="text-xs font-medium text-brand-dark flex items-center">
                 View all <ChevronRight size={12} className="ms-0.5" strokeWidth={1.7} />
               </button>
             </div>
             <div className="flex flex-col gap-3">
+              {loading && <p className="text-xs text-brand-dark/50 text-center">Loading…</p>}
+              {!loading && !communities.length && (
+                <p className="text-xs text-brand-dark/50 text-center">No communities yet.</p>
+              )}
               {communities.map((c) => {
-                const courseProgress = getCourseProgress(c.id);
-                const next = getContinueTarget(c.id);
                 const accentBg = {
                   green: "bg-brand-green/40",
                   pink: "bg-brand-pink/50",
                   blue: "bg-brand-blue/40",
                   peach: "bg-brand-peach/40",
-                }[c.accent];
-                const barBg = {
-                  green: "bg-brand-green",
-                  pink: "bg-brand-pink",
-                  blue: "bg-brand-blue",
-                  peach: "bg-brand-peach",
-                }[c.accent];
+                }[c.accent] || "bg-brand-green/40";
                 const icon =
                   c.icon === "arabic" ? null : c.icon === "heart" ? Heart : c.icon === "book" ? Book : BookOpen;
                 return (
-                  <div key={c.id} className="flex flex-col gap-3 p-4 bg-[#F7FBFC] rounded-xl">
+                  <div key={c.id} className="flex flex-col gap-3 p-4 bg-brand-surface-soft rounded-xl">
                     <div className="flex items-center gap-3">
                       <div className={`w-12 h-12 shrink-0 ${accentBg} rounded-xl flex items-center justify-center text-brand-dark`}>
                         {c.icon === "arabic" ? (
@@ -146,21 +160,21 @@ export default function ProfileMobile() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${accentBg} text-brand-dark uppercase tracking-wider mb-1`}>
-                          {c.category}
+                          Community
                         </span>
                         <h4 className="text-base font-display font-medium text-brand-dark truncate">{c.title}</h4>
                       </div>
                       <span className="text-xs text-brand-dark/55 shrink-0">
-                        {courseProgress.completed} / {courseProgress.total}
+                        {(c.courses || []).length} courses
                       </span>
                     </div>
-                    <p className="text-[10px] text-brand-dark/50 truncate -mt-1 mb-1">Next: {next.title}</p>
-                    <div className="flex items-center gap-3">
-                      <div className="w-full bg-brand-gray-2 rounded-full h-1.5">
-                        <div className={`${barBg} h-1.5 rounded-full`} style={{ width: `${courseProgress.percent}%` }} />
-                      </div>
-                      <span className="text-xs font-medium text-brand-dark w-8 text-end">{courseProgress.percent}%</span>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => navigate("/dashboard")}
+                      className="text-xs font-medium text-brand-dark text-start"
+                    >
+                      Open on dashboard
+                    </button>
                   </div>
                 );
               })}
@@ -175,6 +189,9 @@ export default function ProfileMobile() {
               btn="Contact Markaz"
               btnClass="btn-pill green"
               dataTestId="contact-markaz"
+              onClick={() =>
+                toast.success("Message received — our team will get back to you soon.")
+              }
             />
             <div className="bg-brand-pink/10 rounded-[1.35em] p-5 border border-brand-pink/30 shadow-sm flex flex-col items-center text-center">
               <div className="w-10 h-10 bg-brand-pink/40 rounded-xl flex items-center justify-center text-brand-dark mb-3">
@@ -238,7 +255,7 @@ function StatCard({ icon: Icon, bg, value, label, fraction }) {
   );
 }
 
-function QuickAccess({ icon: Icon, title, desc, btn, btnClass, dataTestId }) {
+function QuickAccess({ icon: Icon, title, desc, btn, btnClass, dataTestId, onClick }) {
   return (
     <div
       className="bg-white rounded-[1.35em] p-5 border border-brand-gray-2/60 shadow-sm flex flex-col items-center text-center"
@@ -249,7 +266,7 @@ function QuickAccess({ icon: Icon, title, desc, btn, btnClass, dataTestId }) {
       </div>
       <h4 className="text-base font-medium text-brand-dark mb-1">{title}</h4>
       <p className="text-xs text-brand-dark/55 mb-4">{desc}</p>
-      <button className={`${btnClass} py-2 px-4 text-xs w-full`}>
+      <button type="button" onClick={onClick} className={`${btnClass} py-2 px-4 text-xs w-full`}>
         {btn} <ChevronRight size={12} strokeWidth={1.7} />
       </button>
     </div>

@@ -80,9 +80,8 @@ export function isModuleUnlocked(lessonStatuses, testSessions, courseId, moduleI
   const idx = getModuleIndex(moduleId);
   if (idx <= 0) return true;
   const prevMod = courseModules[idx - 1];
-  const prevTestId = getModuleTestId(prevMod.id);
-  if (!prevTestId) return true;
-  return isTestPassed(testSessions, courseId, prevTestId);
+  // Tests are optional — next chapter unlocks when previous chapter lessons are complete
+  return isModuleLessonsComplete(lessonStatuses, courseId, prevMod.id);
 }
 
 /** @param {string} testId */

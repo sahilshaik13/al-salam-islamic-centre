@@ -13,6 +13,7 @@ import {
   Check,
 } from "lucide-react";
 import DashboardHeader from "@/components/DashboardHeader";
+import BunnyPlayer from "@/components/BunnyPlayer";
 import { useApp } from "@/context/AppContext";
 import { useProgress } from "@/context/ProgressContext";
 import { useLessonScreen } from "@/hooks/useLessonScreen";
@@ -22,32 +23,50 @@ export default function LessonPlayerDesktop() {
   const { id, lessonId } = useParams();
   const navigate = useNavigate();
   const { t, lang, isRTL } = useApp();
-  const { markLessonComplete, canAccessLesson } = useProgress();
-  const { lessonTitle, moduleChip, materialTitle, materialSub } = useLessonScreen(lessonId, lang);
+  const { markLessonComplete, canAccessLesson, hydrateCourseUnlock } = useProgress();
+  const { lessonTitle, moduleChip, materialTitle, materialSub, materials, loading, bunnyVideoId } = useLessonScreen(
+    id,
+    lessonId,
+    lang
+  );
   const [playing, setPlaying] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const goBack = () => navigate(`/course/${id}`);
 
   useEffect(() => {
+    if (id) hydrateCourseUnlock?.(id);
+  }, [id, hydrateCourseUnlock]);
+
+  useEffect(() => {
+    if (loading) return;
     if (lessonId && !canAccessLesson(id, lessonId)) {
       toast.message(t("lessonLockedToast"));
       navigate(`/course/${id}`, { replace: true });
     }
-  }, [id, lessonId, canAccessLesson, navigate, t]);
+  }, [id, lessonId, canAccessLesson, navigate, t, loading]);
 
-  const handleMarkComplete = () => {
-    if (lessonId) markLessonComplete(id, lessonId);
-    toast.success(t("lessonCompleteToast"));
-    goBack();
+  const handleMarkComplete = async () => {
+    if (!lessonId || saving) return;
+    setSaving(true);
+    try {
+      await markLessonComplete(id, lessonId);
+      toast.success(t("lessonCompleteToast"));
+      goBack();
+    } catch (err) {
+      toast.error(err?.message || t("lessonLockedToast"));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <div className="page-surface min-h-screen flex flex-col bg-[#F7FBFC]" data-testid="lesson-player-screen">
+    <div className="page-surface min-h-screen flex flex-col bg-brand-surface-soft" data-testid="lesson-player-screen">
       <DashboardHeader />
 
       <main className="flex-grow max-w-[1280px] mx-auto w-full px-10 py-12">
         <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
-          <h1 className="font-display text-5xl text-brand-dark uppercase leading-tight">
+          <h1 className="page-title">
             {lessonTitle || t("lessonTag")}
           </h1>
           <button
@@ -64,6 +83,10 @@ export default function LessonPlayerDesktop() {
         </div>
 
         <div className="bg-brand-dark rounded-[1.875em] aspect-video relative overflow-hidden shadow-[0_20px_60px_-30px_rgba(0,0,0,0.4)] mb-6" data-testid="lesson-player">
+          {bunnyVideoId ? (
+            <BunnyPlayer videoId={bunnyVideoId} title={lessonTitle} fill />
+          ) : (
+            <>
           <div className="absolute inset-0 flex items-center justify-center">
             <button
               onClick={() => setPlaying((p) => !p)}
@@ -88,6 +111,8 @@ export default function LessonPlayerDesktop() {
               </div>
             </div>
           </div>
+            </>
+          )}
         </div>
 
         <div className="bg-white rounded-[1.875em] border border-brand-gray-2 p-7 shadow-sm mb-8" data-testid="lesson-materials">
@@ -95,7 +120,22 @@ export default function LessonPlayerDesktop() {
             {t("materialsActivities")}
           </h3>
           <div className="flex flex-col">
-            <MaterialItem icon={FileText} bg="bg-brand-green" title={materialTitle} sub={materialSub} />
+            {(materials || []).length > 0 ? (
+              materials.map((m, idx) => (
+                <React.Fragment key={m.id || m.path || idx}>
+                  {idx > 0 && <hr className="border-brand-gray-2 my-2" />}
+                  <MaterialItem
+                    icon={FileText}
+                    bg="bg-brand-green"
+                    title={m.name || materialTitle}
+                    sub={m.size_label || m.format || materialSub}
+                    href={m.url}
+                  />
+                </React.Fragment>
+              ))
+            ) : (
+              <MaterialItem icon={FileText} bg="bg-brand-green" title={materialTitle} sub={materialSub} />
+            )}
             <hr className="border-brand-gray-2 my-2" />
             <MaterialItem
               icon={HelpCircle}
@@ -118,7 +158,8 @@ export default function LessonPlayerDesktop() {
           <button
             data-testid="mark-complete-btn"
             onClick={handleMarkComplete}
-            className="btn-pill green flex-1 py-3.5 text-[15px]"
+            disabled={saving}
+            className="btn-pill green flex-1 py-3.5 text-[15px] disabled:opacity-60"
           >
             <Check size={16} strokeWidth={2.2} />
             {t("markComplete")}
@@ -130,11 +171,13 @@ export default function LessonPlayerDesktop() {
   );
 }
 
-function MaterialItem({ icon: Icon, bg, title, sub }) {
+function MaterialItem({ icon: Icon, bg, title, sub, href }) {
   return (
     <a
-      href="#"
-      onClick={(e) => e.preventDefault()}
+      href={href || "#"}
+      target={href ? "_blank" : undefined}
+      rel={href ? "noreferrer" : undefined}
+      onClick={href ? undefined : (e) => e.preventDefault()}
       className="flex items-center justify-between p-4 rounded-2xl hover:bg-brand-surface-soft/60 transition-all duration-500 group"
     >
       <div className="flex items-center gap-4">

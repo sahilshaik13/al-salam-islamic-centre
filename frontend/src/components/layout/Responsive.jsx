@@ -3,7 +3,7 @@ import { useIsMobile } from "@/hooks/useIsMobile";
 
 /**
  * Renders exactly one branch — mobile OR desktop — never both.
- * Avoids conflicting md:/lg: Tailwind classes in the same tree.
+ * Dual-mount caused sticky headers/nav to fight and hid desktop nav links.
  */
 export default function Responsive({ mobile, desktop }) {
   const isMobile = useIsMobile();

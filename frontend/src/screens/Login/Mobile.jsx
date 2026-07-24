@@ -1,26 +1,44 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronDown, MessageCircle, Key, ShieldCheck, BookOpen } from "lucide-react";
+import { ShieldCheck, BookOpen, Mail, Lock } from "lucide-react";
 import AuthHeader from "@/components/AuthHeader";
 import { AmbientGlows } from "@/components/Decor";
 import { useApp } from "@/context/AppContext";
 
 export default function LoginMobile() {
-  const { t, lang } = useApp();
+  const { t, lang, login } = useApp();
   const navigate = useNavigate();
-  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const isAr = lang === "ar";
 
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setBusy(true);
+    try {
+      const data = await login(email.trim(), password);
+      if (data.user?.onboarding_complete) navigate("/communities");
+      else navigate("/onboarding");
+    } catch (err) {
+      setError(err?.message || "Login failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
-    <div className="page-surface m-page-fill flex flex-col bg-[#F7FBFC]" data-testid="login-screen">
+    <div className="page-surface m-page-fill flex flex-col bg-brand-surface-soft" data-testid="login-screen">
       <AmbientGlows />
       <AuthHeader />
 
       <main className="m-main-center m-page relative z-10 w-full">
         <div className="auth-card-mobile w-full bg-white border border-black/5 overflow-hidden" data-testid="login-card">
           <section className="px-3 pt-3 pb-3 text-center border-b border-gray-100">
-            <h1 className="font-display m-title-page text-brand-dark mb-0.5 uppercase tracking-tight">{t("welcomeTo")}</h1>
-            <h1 className="font-display m-title-section text-brand-dark mb-2 uppercase tracking-tight">
+            <h1 className="page-kicker mb-1">{t("welcomeTo")}</h1>
+            <h1 className="page-title mb-2">
               <span className={isAr ? "font-arabic" : ""}>{t("welcomeBrand")}</span>
             </h1>
             <div className="bg-brand-surface-soft border border-gray-100 rounded-lg p-2 flex items-center gap-2 text-start w-full">
@@ -31,42 +49,45 @@ export default function LoginMobile() {
             </div>
           </section>
 
-          <section className="px-3 py-3">
-            <label className="block m-text-body font-semibold text-brand-dark mb-1.5">{t("phoneNumber")}</label>
-            <div className="phone-input-row flex flex-row rounded-[0.85em] border border-brand-form-border bg-white overflow-hidden focus-within:border-brand-green">
-              <button type="button" className="country-btn flex items-center gap-1.5 shrink-0 px-2.5 bg-gray-50 border-e border-brand-form-border text-brand-dark text-sm font-medium" data-testid="country-code-btn">
-                <span className="inline-flex w-6 h-4 rounded-sm overflow-hidden shrink-0 ring-1 ring-black/5">
-                  <span className="w-1/3 bg-white" /><span className="w-1/3 bg-[#D81E1E]" /><span className="w-1/3 bg-[#157A3D]" />
-                </span>
-                +968
-                <ChevronDown size={14} strokeWidth={1.8} className="text-brand-form-border" />
-              </button>
+          <form className="px-3 py-3 space-y-3" onSubmit={onSubmit}>
+            <p className="m-text-caption text-brand-dark/60">
+              Demo login — any email + password. Same pair resumes your profile.
+            </p>
+            <label className="block m-text-body font-semibold text-brand-dark">Email</label>
+            <div className="flex rounded-[0.85em] border border-brand-form-border bg-white overflow-hidden focus-within:border-brand-green">
+              <span className="px-2.5 flex items-center text-brand-dark/40"><Mail size={16} /></span>
               <input
-                type="tel"
-                data-testid="phone-input"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder={t("phonePlaceholder")}
-                className="flex-1 min-w-0 px-3 py-3 bg-transparent text-brand-dark placeholder:text-brand-form-border focus:outline-none"
+                type="email"
+                data-testid="email-input"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="flex-1 min-w-0 px-2 py-3 bg-transparent focus:outline-none"
+                required
               />
             </div>
-            <p className="text-xs text-brand-dark/60 mt-2">
-              {t("weSendCode")} <span className="text-brand-dark font-bold">WhatsApp</span>
-            </p>
-            <button type="button" data-testid="continue-whatsapp-btn" onClick={() => navigate("/otp")} className="btn-pill green w-full mt-3">
-              <MessageCircle size={16} strokeWidth={1.7} /> Continue with WhatsApp
-            </button>
-            <div className="my-3 flex items-center gap-2">
-              <div className="flex-1 h-px bg-brand-form-border/40" /><span className="m-text-caption text-brand-dark/50">{t("or")}</span><div className="flex-1 h-px bg-brand-form-border/40" />
+            <label className="block m-text-body font-semibold text-brand-dark">Password</label>
+            <div className="flex rounded-[0.85em] border border-brand-form-border bg-white overflow-hidden focus-within:border-brand-green">
+              <span className="px-2.5 flex items-center text-brand-dark/40"><Lock size={16} /></span>
+              <input
+                type="password"
+                data-testid="password-input"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Any password"
+                className="flex-1 min-w-0 px-2 py-3 bg-transparent focus:outline-none"
+                required
+              />
             </div>
-            <button type="button" data-testid="use-access-code-btn" onClick={() => navigate("/access-code")} className="btn-pill ghost w-full">
-              <Key size={14} strokeWidth={1.6} /> Use temporary access code
+            {error ? <p className="text-xs text-red-600" data-testid="login-error">{error}</p> : null}
+            <button type="submit" data-testid="continue-demo-btn" disabled={busy} className="btn-pill green w-full mt-1">
+              {busy ? "…" : "Continue"}
             </button>
-            <div className="mt-3 flex items-start gap-1.5">
+            <div className="mt-2 flex items-start gap-1.5">
               <ShieldCheck size={14} strokeWidth={1.4} className="text-brand-dark/40 shrink-0 mt-0.5" />
               <p className="m-text-caption text-brand-dark/55">{t("secureInfo")}</p>
             </div>
-          </section>
+          </form>
         </div>
       </main>
     </div>

@@ -1,28 +1,31 @@
-import { useCallback, useState } from "react";
-import { dashboardCommunities } from "@/data/mockData";
+import { useCallback, useEffect, useState } from "react";
 
 const STORAGE_KEY = "mas_dashboard_expanded_community";
 
-function readStoredCommunityId() {
-  if (typeof window === "undefined") return null;
-  const id = sessionStorage.getItem(STORAGE_KEY);
-  if (!id) return null;
-  return dashboardCommunities.some((c) => c.id === id) ? id : null;
-}
+export function useDashboardCommunityExpand(communityIds = []) {
+  const [expandedCommunityId, setExpandedCommunityId] = useState(() => {
+    if (typeof window === "undefined") return null;
+    return sessionStorage.getItem(STORAGE_KEY);
+  });
 
-function persistCommunityId(id) {
-  if (typeof window === "undefined") return;
-  if (id) sessionStorage.setItem(STORAGE_KEY, id);
-  else sessionStorage.removeItem(STORAGE_KEY);
-}
-
-export function useDashboardCommunityExpand() {
-  const [expandedCommunityId, setExpandedCommunityId] = useState(readStoredCommunityId);
+  useEffect(() => {
+    if (!communityIds.length) return;
+    setExpandedCommunityId((current) => {
+      if (current && communityIds.includes(current)) return current;
+      const stored =
+        typeof window !== "undefined" ? sessionStorage.getItem(STORAGE_KEY) : null;
+      if (stored && communityIds.includes(stored)) return stored;
+      return null;
+    });
+  }, [communityIds]);
 
   const toggleCommunity = useCallback((id) => {
     setExpandedCommunityId((current) => {
       const next = current === id ? null : id;
-      persistCommunityId(next);
+      if (typeof window !== "undefined") {
+        if (next) sessionStorage.setItem(STORAGE_KEY, next);
+        else sessionStorage.removeItem(STORAGE_KEY);
+      }
       return next;
     });
   }, []);

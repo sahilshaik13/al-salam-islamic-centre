@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
-import { LayoutGrid, CalendarClock, Menu, X, User2, LogOut } from "lucide-react";
+import { LayoutGrid, CalendarClock, Menu, X, User2, LogOut, Users } from "lucide-react";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import Logo from "@/components/Logo";
+import UserAvatar from "@/components/UserAvatar";
 import { useApp } from "@/context/AppContext";
 
 export default function DashboardHeaderMobile() {
@@ -23,7 +24,7 @@ export default function DashboardHeaderMobile() {
     <>
       <header
         data-testid="dashboard-header"
-        className="w-full bg-white sticky top-0 z-40 border-b border-brand-form-border/20"
+        className="w-full bg-white/85 backdrop-blur-md sticky top-0 z-40 border-b border-brand-form-border/20"
       >
         <div className="mx-auto w-full min-w-0 px-4 h-[60px] flex items-center justify-between gap-2 overflow-hidden">
           <button
@@ -41,13 +42,12 @@ export default function DashboardHeaderMobile() {
               className="relative shrink-0"
               aria-label={t("openProfile")}
             >
-              <img
-                alt="User Avatar"
-                data-testid="header-avatar"
+              <UserAvatar
+                name={user.name}
                 src={user.avatar}
                 className="w-9 h-9 rounded-full object-cover border-2 border-white shadow-sm"
               />
-              <span className="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-[#54643b] ring-2 ring-white" />
+              <span className="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-brand-green-deep ring-2 ring-white" />
             </button>
             <button
               data-testid="mobile-menu-toggle"
@@ -79,6 +79,7 @@ export default function DashboardHeaderMobile() {
             <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
               {[
                 { to: "/dashboard", label: t("dashboard"), icon: LayoutGrid },
+                { to: "/communities", label: t("communities"), icon: Users },
                 { to: "/live-classes", label: t("liveClasses"), icon: CalendarClock },
                 { to: "/profile", label: t("profile"), icon: User2 },
               ].map((l) => (

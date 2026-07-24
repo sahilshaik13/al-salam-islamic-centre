@@ -1,18 +1,21 @@
-import React from "react";
+import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
   Calendar,
+  CalendarDays,
   Clock,
   Users,
   BookOpen,
   ChevronDown,
+  List,
 } from "lucide-react";
 import DashboardHeader from "@/components/DashboardHeader";
 import { useApp } from "@/context/AppContext";
 import { getLiveClassDisplay } from "@/lib/liveClassI18n";
 import { useLiveClassFilter } from "./useLiveClassFilter";
+import LiveClassesMonthCalendar from "./LiveClassesMonthCalendar";
 
 const FILTER_KEYS = {
   all: "allClasses",
@@ -31,10 +34,29 @@ const iconBgByAccent = {
 export default function LiveClassesMobile() {
   const navigate = useNavigate();
   const { t, lang, isRTL } = useApp();
-  const { filter, setFilter, filters, hero, listed, activeFilter, isEmpty } = useLiveClassFilter();
+  const { filter, setFilter, filters, sessions, filtered, hero, listed, activeFilter, isEmpty, loading, error } =
+    useLiveClassFilter();
+  const [viewMode, setViewMode] = useState("calendar");
+  const [calendarMonth, setCalendarMonth] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
+  const [selectedDate, setSelectedDate] = useState(null);
+
+  const calendarClasses = useMemo(() => {
+    const source = filter === "all" ? sessions : filtered;
+    return source;
+  }, [filter, sessions, filtered]);
+
+  const dayClasses = useMemo(() => {
+    if (!selectedDate) return [];
+    return calendarClasses
+      .filter((s) => s.scheduledDate === selectedDate)
+      .sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+  }, [calendarClasses, selectedDate]);
 
   return (
-    <div className="page-surface bg-[#faf9fb]" data-testid="live-classes-screen">
+    <div className="page-surface bg-brand-surface" data-testid="live-classes-screen">
       <DashboardHeader />
 
       <main className="m-page w-full">
@@ -50,18 +72,21 @@ export default function LiveClassesMobile() {
           >
             {t("home")}
           </a>
-          <h1 className="font-display m-title-page text-brand-dark uppercase tracking-tight">
+          <h1 className="page-title">
             {t("liveClassesPageTitle")}
           </h1>
           <p className="text-brand-dark/55 text-sm">{t("liveClassesDescPage")}</p>
-          <button
-            data-testid="back-to-dashboard-btn"
-            onClick={() => navigate("/dashboard")}
-            className="btn-pill ghost py-2 px-4 text-xs w-full"
-          >
-            {isRTL ? <ArrowRight size={13} /> : <ArrowLeft size={13} />}
-            {t("backDashboard")}
-          </button>
+          <div className="flex gap-2 w-full">
+            <ViewToggle viewMode={viewMode} setViewMode={setViewMode} />
+            <button
+              data-testid="back-to-dashboard-btn"
+              onClick={() => navigate("/dashboard")}
+              className="btn-pill ghost py-2 px-4 text-xs flex-1"
+            >
+              {isRTL ? <ArrowRight size={13} /> : <ArrowLeft size={13} />}
+              {t("backDashboard")}
+            </button>
+          </div>
         </div>
 
         <div className="flex gap-2 mb-5 overflow-x-auto pb-1 w-full" data-testid="live-class-filters">
@@ -70,7 +95,10 @@ export default function LiveClassesMobile() {
               key={f.key}
               type="button"
               data-testid={`live-filter-${f.key}`}
-              onClick={() => setFilter(f.key)}
+              onClick={() => {
+                setFilter(f.key);
+                setSelectedDate(null);
+              }}
               className={`btn-pill py-1.5 px-4 text-xs font-medium whitespace-nowrap shrink-0 ${
                 filter === f.key ? "green" : "ghost"
               }`}
@@ -81,41 +109,123 @@ export default function LiveClassesMobile() {
         </div>
 
         <div className="space-y-5">
-          {hero && <HeroCard session={hero} t={t} lang={lang} />}
+          {loading && <p className="text-xs text-brand-dark/50 text-center">Loading…</p>}
+          {error && <p className="text-xs text-red-600 text-center">{error}</p>}
 
-          <div>
-            <h3 className="text-lg text-brand-dark mb-1 font-display">
-              {hero ? t("moreInView") : t(FILTER_KEYS[activeFilter?.key] ?? "classesLabel")}
-            </h3>
-            <p className="text-xs text-brand-dark/55 mb-3">
-              {t("classesScheduled", { count: listed.length })}
-            </p>
+          {viewMode === "calendar" ? (
+            <>
+              <LiveClassesMonthCalendar
+                classes={calendarClasses}
+                month={calendarMonth}
+                onMonthChange={setCalendarMonth}
+                selectedDate={selectedDate}
+                onSelectDate={setSelectedDate}
+                lang={lang}
+                compact
+              />
+              <div>
+                <h3 className="text-lg text-brand-dark mb-1 font-display">
+                  {selectedDate
+                    ? new Date(`${selectedDate}T12:00:00`).toLocaleDateString(undefined, {
+                        weekday: "long",
+                        month: "long",
+                        day: "numeric",
+                      })
+                    : "Select a day"}
+                </h3>
+                <p className="text-xs text-brand-dark/55 mb-3">
+                  {selectedDate
+                    ? t("classesScheduled", { count: dayClasses.length })
+                    : "Tap a highlighted day to see classes"}
+                </p>
+                {selectedDate && dayClasses.length === 0 ? (
+                  <div className="bg-white rounded-xl border border-brand-gray-2/60 p-6 text-center text-sm text-brand-dark/55">
+                    {t("noClassesInPeriod")}
+                  </div>
+                ) : selectedDate ? (
+                  <div className="bg-white rounded-xl shadow-sm p-2 border border-brand-gray-2/60">
+                    <div className="space-y-2">
+                      {dayClasses.map((u) => (
+                        <UpcomingItem key={u.id} u={u} lang={lang} t={t} />
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            </>
+          ) : (
+            <>
+              {hero && <HeroCard session={hero} t={t} lang={lang} />}
 
-            {isEmpty ? (
-              <div
-                className="bg-white rounded-xl border border-brand-gray-2/60 p-6 text-center text-sm text-brand-dark/55"
-                data-testid="live-classes-empty"
-              >
-                {t("noClassesInPeriod")}
+              <div>
+                <h3 className="text-lg text-brand-dark mb-1 font-display">
+                  {hero ? t("moreInView") : t(FILTER_KEYS[activeFilter?.key] ?? "classesLabel")}
+                </h3>
+                <p className="text-xs text-brand-dark/55 mb-3">
+                  {t("classesScheduled", { count: listed.length })}
+                </p>
+
+                {isEmpty ? (
+                  <div
+                    className="bg-white rounded-xl border border-brand-gray-2/60 p-6 text-center text-sm text-brand-dark/55"
+                    data-testid="live-classes-empty"
+                  >
+                    {t("noClassesInPeriod")}
+                  </div>
+                ) : (
+                  <div className="bg-white rounded-xl shadow-sm p-2 border border-brand-gray-2/60">
+                    <div className="space-y-2">
+                      {listed.map((u) => (
+                        <UpcomingItem key={u.id} u={u} lang={lang} t={t} />
+                      ))}
+                    </div>
+                    <div className="mt-3 text-center pb-1">
+                      <button type="button" className="btn-pill ghost py-1.5 px-4 text-xs w-full">
+                        {t("viewAllScheduled")}
+                        <ChevronDown size={12} strokeWidth={1.7} />
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
-            ) : (
-              <div className="bg-white rounded-xl shadow-sm p-2 border border-brand-gray-2/60">
-                <div className="space-y-2">
-                  {listed.map((u) => (
-                    <UpcomingItem key={u.id} u={u} lang={lang} t={t} />
-                  ))}
-                </div>
-                <div className="mt-3 text-center pb-1">
-                  <button type="button" className="btn-pill ghost py-1.5 px-4 text-xs w-full">
-                    {t("viewAllScheduled")}
-                    <ChevronDown size={12} strokeWidth={1.7} />
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
+            </>
+          )}
         </div>
       </main>
+    </div>
+  );
+}
+
+function ViewToggle({ viewMode, setViewMode }) {
+  return (
+    <div
+      className="inline-flex items-center rounded-full border border-brand-gray-2 bg-white overflow-hidden shrink-0"
+      data-testid="live-view-toggle"
+      role="group"
+      aria-label="View mode"
+    >
+      <button
+        type="button"
+        data-testid="view-list"
+        onClick={() => setViewMode("list")}
+        className={`inline-flex items-center gap-1 py-1.5 px-3 text-xs font-medium transition-colors duration-300 ${
+          viewMode === "list" ? "bg-brand-green/40 text-brand-dark" : "text-brand-dark/55"
+        }`}
+      >
+        <List size={13} strokeWidth={1.7} />
+        List
+      </button>
+      <button
+        type="button"
+        data-testid="view-calendar"
+        onClick={() => setViewMode("calendar")}
+        className={`inline-flex items-center gap-1 py-1.5 px-3 text-xs font-medium transition-colors duration-300 ${
+          viewMode === "calendar" ? "bg-brand-green/40 text-brand-dark" : "text-brand-dark/55"
+        }`}
+      >
+        <CalendarDays size={13} strokeWidth={1.7} />
+        Calendar
+      </button>
     </div>
   );
 }

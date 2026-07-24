@@ -3,129 +3,154 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { useApp } from "@/context/AppContext";
 import { useProgress } from "@/context/ProgressContext";
-import { pickLocalized, courseTrackerSublabel } from "@/lib/i18n";
-import { courseModules as courseModulesData } from "@/data/mockData";
+import { studentApi } from "@/lib/studentApi";
+import { mapApiCourseDetail } from "@/lib/mapApiContent";
+import { pickLocalized } from "@/lib/i18n";
 
 export function useCourseDetailScreen(courseId) {
   const navigate = useNavigate();
   const { t, lang, l } = useApp();
-  const {
-    getModulesWithProgress,
-    getCourseProgress,
-    getContinueTarget,
-    getCourseTrackerItems,
-    canAccessLesson,
-    canAccessTest,
-  } = useProgress();
+  const { hydrateCourseUnlock, getLessonStatus, canAccessLesson, canAccessTest, hasStartedCourse, markCourseStarted } = useProgress();
+  const [course, setCourse] = useState(null);
+  const [unlockMap, setUnlockMap] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [expanded, setExpanded] = useState({});
 
-  const rawModules = getModulesWithProgress(courseId);
-  const progress = getCourseProgress(courseId);
-  const continueTarget = getContinueTarget(courseId);
-  const rawTrackerItems = getCourseTrackerItems(courseId);
+  useEffect(() => {
+    if (!courseId) return;
+    let cancelled = false;
+    setLoading(true);
+    setError("");
+    Promise.all([
+      studentApi.course(courseId),
+      hydrateCourseUnlock(courseId).catch(() => null),
+    ])
+      .then(([doc, map]) => {
+        if (cancelled) return;
+        const mapped = mapApiCourseDetail(doc);
+        setCourse(mapped);
+        setUnlockMap(map || {});
+        const firstId = mapped?.modules?.[0]?.id;
+        setExpanded(firstId ? { [firstId]: true } : {});
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setError(err?.message || "Course not found");
+        setCourse(null);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [courseId, hydrateCourseUnlock]);
 
-  const courseModules = useMemo(
-    () =>
-      rawModules.map((mod) => {
-        const src = courseModulesData.find((m) => m.id === mod.id) ?? mod;
-        const localizeLesson = (lesson) => {
-          if (lesson.status === "test") {
-            const assessmentTitle = lesson.assessmentTitle
-              ? pickLocalized(
-                  {
-                    title: lesson.assessmentTitle,
-                    titleAr: lesson.assessmentTitleAr,
-                  },
-                  "title",
-                  lang
-                )
-              : l(lesson, "title");
-            let testLabel = t("locked");
-            if (lesson.testLabel?.includes("Passed")) {
-              const score = lesson.testLabel.match(/\d+/)?.[0];
-              testLabel = t("passedScore", { score: score ?? "0" });
-            } else if (lesson.testLabel?.includes("Review")) {
-              const score = lesson.testLabel.match(/\d+/)?.[0];
-              testLabel = t("reviewScore", { score: score ?? "0" });
-            } else if (lesson.testLabel?.includes("checked")) {
-              const m = lesson.testLabel.match(/(\d+) of (\d+)/);
-              testLabel = m
-                ? t("checkedProgress", { checked: m[1], total: m[2] })
-                : lesson.testLabel;
-            } else if (lesson.testLabel?.includes("in progress")) {
-              const m = lesson.testLabel.match(/(\d+) of (\d+)/);
-              testLabel = m
-                ? t("inProgressTest", { answered: m[1], total: m[2] })
-                : lesson.testLabel;
-            } else if (lesson.testLabel === "Finish module lessons first") {
-              testLabel = t("finishModuleLessons");
-            } else if (lesson.testLabel === "Complete previous module") {
-              testLabel = t("completePrevModule");
-            } else if (lesson.testLabel === "Ready — take assessment") {
-              testLabel = t("readyAssessment");
-            }
-            return {
-              ...lesson,
-              title: l(lesson, "title"),
-              assessmentTitle,
-              assessmentSubtitle: lesson.assessmentSubtitle
-                ? l({ subtitle: lesson.assessmentSubtitle, subtitleAr: lesson.assessmentSubtitleAr }, "subtitle")
-                : undefined,
-              testLabel,
-            };
-          }
-          return { ...lesson, title: l(lesson, "title") };
-        };
+  const courseModules = useMemo(() => {
+    if (!course?.modules) return [];
+    return course.modules.map((mod, idx) => {
+      const lessons = (mod.lessons || []).map((lesson) => {
+        if (lesson.status === "test") {
+          const chapterLessons = (mod.lessons || []).filter((x) => x.status !== "test");
+          const allDone = chapterLessons.every((x) => {
+            const st = unlockMap[x.id];
+            if (st) return st.completed;
+            return getLessonStatus(courseId, x.id) === "completed";
+          });
+          return {
+            ...lesson,
+            title: l(lesson, "title"),
+            testLabel: allDone
+              ? t("readyAssessment") || "Ready — take assessment"
+              : t("finishLessonsFirst") || "Finish chapter lessons first",
+            moduleStatus: allDone ? "active" : "locked",
+          };
+        }
+
+        const api = unlockMap[lesson.id];
+        let status = "locked";
+        if (api?.completed || getLessonStatus(courseId, lesson.id) === "completed") {
+          status = "completed";
+        } else if (api?.can_access) {
+          status = "progress";
+        } else if (!Object.keys(unlockMap).length && idx === 0) {
+          // Before unlock map loads, open first lesson only
+          const firstLesson = (mod.lessons || []).find((x) => x.status !== "test");
+          status = firstLesson?.id === lesson.id ? "progress" : "locked";
+        }
+
         return {
-          ...mod,
-          title: l(src, "title"),
-          desc: pickLocalized(src, "desc", lang),
-          lessons: mod.lessons.map(localizeLesson),
+          ...lesson,
+          title: l(lesson, "title"),
+          status,
         };
-      }),
-    [rawModules, lang, l, t]
+      });
+
+      const hasProgress = lessons.some(
+        (x) => x.status === "progress" || x.status === "completed" || x.moduleStatus === "active"
+      );
+      return {
+        ...mod,
+        title: l(mod, "title"),
+        desc: pickLocalized(mod, "desc", lang),
+        moduleStatus: hasProgress || idx === 0 ? "active" : "locked",
+        lessons,
+      };
+    });
+  }, [course, lang, l, t, unlockMap, courseId, getLessonStatus]);
+
+  const flatLessons = useMemo(
+    () => courseModules.flatMap((m) => m.lessons.filter((x) => x.status !== "test")),
+    [courseModules]
   );
+
+  const progress = useMemo(() => {
+    const total = flatLessons.length;
+    const completed = flatLessons.filter((x) => x.status === "completed").length;
+    return {
+      completed,
+      total,
+      percent: total ? Math.round((completed / total) * 100) : 0,
+      lessonsCompleted: completed,
+      lessonsTotal: total,
+      assessmentsPassed: 0,
+      assessmentsTotal: courseModules.filter((m) => m.lessons.some((l) => l.status === "test"))
+        .length,
+    };
+  }, [flatLessons, courseModules]);
 
   const trackerItems = useMemo(
     () =>
-      rawTrackerItems.map((item) => {
-        const src =
-          item.type === "lesson"
-            ? courseModules.flatMap((m) => m.lessons).find((lesson) => lesson.id === item.id)
-            : courseModules
-                .flatMap((m) => m.lessons)
-                .find((lesson) => lesson.assessmentId === item.id || lesson.id === item.id);
-        return {
-          ...item,
-          label: src ? l(src, "title") : item.label,
-          sublabel: courseTrackerSublabel(item.trackerStatus, t),
-        };
-      }),
-    [rawTrackerItems, courseModules, l, t]
+      courseModules.flatMap((mod) =>
+        mod.lessons.map((lesson) => ({
+          id: lesson.assessmentId || lesson.id,
+          type: lesson.status === "test" ? "test" : "lesson",
+          label: lesson.title,
+          sublabel: lesson.status === "test" ? lesson.testLabel || "" : lesson.status,
+          trackerStatus:
+            lesson.status === "test"
+              ? lesson.moduleStatus === "active"
+                ? "test_available"
+                : "locked"
+              : lesson.status,
+        }))
+      ),
+    [courseModules]
   );
 
-  const localizedContinueTarget = useMemo(() => {
-    if (!continueTarget?.id) return continueTarget;
-    const src =
-      continueTarget.type === "lesson"
-        ? courseModules.flatMap((m) => m.lessons).find((lesson) => lesson.id === continueTarget.id)
-        : courseModules
-            .flatMap((m) => m.lessons)
-            .find((lesson) => lesson.assessmentId === continueTarget.id);
-    return {
-      ...continueTarget,
-      title: src ? l(src, "title") : continueTarget.title,
-    };
-  }, [continueTarget, courseModules, l]);
-
-  const activeModuleId =
-    courseModules.find((m) => m.moduleStatus === "active")?.id ?? "m1";
-
-  const [expanded, setExpanded] = useState({ [activeModuleId]: true });
-
-  useEffect(() => {
-    if (!activeModuleId) return;
-    setExpanded((prev) => (prev[activeModuleId] ? prev : { ...prev, [activeModuleId]: true }));
-  }, [activeModuleId]);
+  const continueTarget = useMemo(() => {
+    const next = flatLessons.find((x) => x.status === "progress") || flatLessons.find((x) => x.status !== "completed");
+    if (!next) {
+      const test = courseModules
+        .flatMap((m) => m.lessons)
+        .find((x) => x.status === "test" && x.moduleStatus === "active");
+      if (test) return { type: "test", id: test.assessmentId || test.id, title: test.title };
+      const last = flatLessons[flatLessons.length - 1];
+      return { type: "lesson", id: last?.id ?? null, title: last?.title ?? "" };
+    }
+    return { type: "lesson", id: next.id, title: next.title };
+  }, [flatLessons, courseModules]);
 
   const goLesson = useCallback(
     (lessonId) => {
@@ -150,21 +175,31 @@ export function useCourseDetailScreen(courseId) {
   );
 
   const handleContinue = useCallback(() => {
-    if (localizedContinueTarget.type === "test") goTest(localizedContinueTarget.id);
-    else goLesson(localizedContinueTarget.id);
-  }, [localizedContinueTarget, goTest, goLesson]);
+    const started = hasStartedCourse(courseId);
+    studentApi.trackClick({
+      event: started ? "resume_course" : "start_course",
+      target_type: "course",
+      target_id: courseId,
+      path: window.location.pathname,
+    });
+    if (!started) markCourseStarted(courseId);
+    if (continueTarget.type === "test") goTest(continueTarget.id);
+    else if (continueTarget.id) goLesson(continueTarget.id);
+  }, [continueTarget, goTest, goLesson, courseId, hasStartedCourse, markCourseStarted]);
 
-  const continueLabel =
-    localizedContinueTarget.type === "test"
-      ? t("takeModuleAssessment")
-      : localizedContinueTarget.title
-        ? t("continueTo", { title: localizedContinueTarget.title })
-        : t("startContinueCourse");
+  const continueLabel = continueTarget.title
+    ? t("continueTo", { title: continueTarget.title })
+    : hasStartedCourse(courseId)
+      ? t("resumeCourse")
+      : t("startCourse");
 
   return {
+    course,
+    loading,
+    error,
     courseModules,
     progress,
-    continueTarget: localizedContinueTarget,
+    continueTarget,
     trackerItems,
     expanded,
     setExpanded,
@@ -172,7 +207,7 @@ export function useCourseDetailScreen(courseId) {
     goTest,
     handleContinue,
     continueLabel,
-    canAccessLesson: (lessonId) => canAccessLesson(courseId, lessonId),
-    canAccessTest: (testId) => canAccessTest(courseId, testId),
+    canAccessLesson: (cid, lid) => canAccessLesson(cid || courseId, lid),
+    canAccessTest: (cid, tid) => canAccessTest(cid || courseId, tid),
   };
 }

@@ -30,9 +30,15 @@ const iconMap = {
 };
 
 export default function OnboardingDesktop() {
-  const { user, setUser, isRTL } = useApp();
+  const { user, saveProfile, isRTL } = useApp();
   const navigate = useNavigate();
-  const [selected, setSelected] = useState(new Set(user.interests));
+  const [selected, setSelected] = useState(new Set(user.interests || []));
+  const [name, setName] = useState(user.name || "");
+  const [gender, setGender] = useState(user.gender === "female" ? "Female" : "Male");
+  const [language, setLanguage] = useState(user.language === "ar" ? "Arabic" : "English");
+  const [isConvert, setIsConvert] = useState(!!user.is_convert);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
   const toggle = (k) => {
     const n = new Set(selected);
@@ -41,15 +47,34 @@ export default function OnboardingDesktop() {
     setSelected(n);
   };
 
+  const onContinue = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      await saveProfile({
+        display_name: name.trim() || user.email?.split("@")[0],
+        gender: gender === "Female" ? "female" : "male",
+        language: language === "Arabic" ? "ar" : "en",
+        is_convert: isConvert,
+        onboarding_complete: true,
+      });
+      navigate("/communities");
+    } catch (err) {
+      setError(err?.message || "Could not save profile");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
-    <div className="page-surface min-h-screen flex flex-col bg-[#F7FBFC]" data-testid="onboarding-screen">
+    <div className="page-surface min-h-screen flex flex-col bg-brand-surface-soft" data-testid="onboarding-screen">
       <AmbientGlows />
       <AuthHeader />
 
       <main className="flex-grow flex justify-center py-16 px-10 relative z-10">
         <div className="w-full max-w-[1200px]">
           <div className="bg-white rounded-[2em] shadow-[0_24px_60px_-32px_rgba(20,30,10,0.16)] border border-black/5 p-12" data-testid="onboarding-card">
-            <h1 className="font-display text-[3.4rem] leading-[1.02] text-brand-dark uppercase tracking-tight mb-12">
+            <h1 className="page-title mb-8">
               Set up your learning profile
             </h1>
 
@@ -66,28 +91,26 @@ export default function OnboardingDesktop() {
 
             <div className="grid grid-cols-2 gap-x-8 gap-y-8 mb-10">
               <Field label="Preferred language" icon={Globe}>
-                <select data-testid="lang-select" defaultValue="English" className="input-soft text-sm appearance-none">
+                <select data-testid="lang-select" value={language} onChange={(e) => setLanguage(e.target.value)} className="input-soft text-sm appearance-none">
                   <option>English</option>
                   <option>Arabic</option>
                 </select>
                 <ChevronCaret />
               </Field>
               <Field label="Student name" icon={User}>
-                <input type="text" data-testid="name-input" defaultValue={user.name} placeholder="Enter your full name" className="input-soft text-sm" />
+                <input type="text" data-testid="name-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter your full name" className="input-soft text-sm" />
               </Field>
-              <Field label="Gender" icon={User} helper="This helps us recommend gender-appropriate content.">
-                <select data-testid="gender-select" defaultValue="Male" className="input-soft text-sm appearance-none">
+              <Field label="Gender" icon={User} helper="Used for community eligibility. Locked after you finish setup.">
+                <select data-testid="gender-select" value={gender} onChange={(e) => setGender(e.target.value)} className="input-soft text-sm appearance-none">
                   <option>Male</option>
                   <option>Female</option>
                 </select>
                 <ChevronCaret />
               </Field>
-              <Field label="Current level" icon={GraduationCap} helper="Choose the level that best describes you.">
-                <select data-testid="level-select" defaultValue="" className="input-soft text-sm appearance-none text-brand-form-border">
-                  <option value="" disabled>Select your level</option>
-                  <option>Beginner</option>
-                  <option>Intermediate</option>
-                  <option>Advanced</option>
+              <Field label="New Muslim / Convert" icon={Heart} helper="Used for community suggestions. Locked after you finish setup.">
+                <select data-testid="convert-select" value={isConvert ? "Yes" : "No"} onChange={(e) => setIsConvert(e.target.value === "Yes")} className="input-soft text-sm appearance-none">
+                  <option>No</option>
+                  <option>Yes</option>
                 </select>
                 <ChevronCaret />
               </Field>
@@ -128,21 +151,22 @@ export default function OnboardingDesktop() {
             </div>
 
             <div className="pt-6 border-t border-brand-form-border/30 flex flex-row justify-between items-center gap-4">
-              <button data-testid="onboarding-back-btn" onClick={() => navigate("/otp")} className="btn-pill ghost px-6 py-2.5 text-[15px]">
+              <button data-testid="onboarding-back-btn" onClick={() => navigate("/login")} className="btn-pill ghost px-6 py-2.5 text-[15px]">
                 {isRTL ? <ArrowRight size={16} /> : <ArrowLeft size={16} />}
                 Back
               </button>
-              <button
-                data-testid="onboarding-continue-btn"
-                onClick={() => {
-                  setUser((u) => ({ ...u, interests: Array.from(selected) }));
-                  navigate("/communities");
-                }}
-                className="btn-pill green px-8 py-2.5 text-[15px]"
-              >
-                Continue
-                {isRTL ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}
-              </button>
+              <div className="flex items-center gap-3">
+                {error ? <p className="text-sm text-red-600">{error}</p> : null}
+                <button
+                  data-testid="onboarding-continue-btn"
+                  disabled={busy}
+                  onClick={onContinue}
+                  className="btn-pill green px-8 py-2.5 text-[15px]"
+                >
+                  {busy ? "…" : "Continue"}
+                  {isRTL ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}
+                </button>
+              </div>
             </div>
           </div>
         </div>

@@ -1,34 +1,68 @@
-import { useMemo } from "react";
-import { findLessonById } from "@/lib/courseProgress";
+import { useEffect, useMemo, useState } from "react";
 import { pickLocalized } from "@/lib/i18n";
+import { studentApi } from "@/lib/studentApi";
 
-const LESSON_MATERIALS = {
-  l3: {
-    title: "Surah Al-Kahf (Ayat 1–20)",
-    titleAr: "سورة الكهف (الآيات ١–٢٠)",
-    sub: "PDF • 2.4 MB",
-    subAr: "PDF • ٢٫٤ ميجابايت",
-  },
-  default: {
-    title: "Lesson handout",
-    titleAr: "ملحق الدرس",
-    sub: "PDF • 2.4 MB",
-    subAr: "PDF • ٢٫٤ ميجابايت",
-  },
-};
+export function useLessonScreen(courseId, lessonId, lang) {
+  const [lesson, setLesson] = useState(null);
+  const [chapterName, setChapterName] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-export function useLessonScreen(lessonId, lang) {
-  return useMemo(() => {
-    const found = lessonId ? findLessonById(lessonId) : null;
-    const lesson = found?.lesson;
-    const mod = found?.module;
-    const materials = LESSON_MATERIALS[lessonId] ?? LESSON_MATERIALS.default;
-
-    return {
-      lessonTitle: lesson ? pickLocalized(lesson, "title", lang) : "",
-      moduleChip: mod ? pickLocalized(mod, "title", lang) : "",
-      materialTitle: pickLocalized(materials, "title", lang),
-      materialSub: pickLocalized(materials, "sub", lang),
+  useEffect(() => {
+    if (!lessonId) return;
+    let cancelled = false;
+    setLoading(true);
+    setError("");
+    studentApi
+      .lesson(lessonId)
+      .then(async (doc) => {
+        if (cancelled) return;
+        setLesson(doc);
+        if (doc?.chapter_id) {
+          try {
+            const ch = await studentApi.chapter(doc.chapter_id);
+            if (!cancelled) setChapterName(ch?.name || ch?.title || "");
+          } catch {
+            if (!cancelled) setChapterName("");
+          }
+        }
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setError(err?.message || "Lesson not found");
+        setLesson(null);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
     };
-  }, [lessonId, lang]);
+  }, [lessonId, courseId]);
+
+  return useMemo(() => {
+    const title = lesson
+      ? pickLocalized(
+          { title: lesson.name || lesson.title || "", titleAr: lesson.name_ar || lesson.title_ar || "" },
+          "title",
+          lang
+        )
+      : "";
+    return {
+      loading,
+      error,
+      lesson,
+      lessonTitle: title,
+      moduleChip: chapterName || "Chapter",
+      materialTitle: lang === "ar" ? "ملحق الدرس" : "Lesson handout",
+      materialSub: lesson?.description
+        ? String(lesson.description).slice(0, 80)
+        : lang === "ar"
+          ? "محتوى من المركز"
+          : "Content from Markaz",
+      materials: Array.isArray(lesson?.materials) ? lesson.materials : [],
+      bunnyVideoId: lesson?.bunny_video_id || "",
+      description: lesson?.description || "",
+    };
+  }, [lesson, chapterName, lang, loading, error]);
 }

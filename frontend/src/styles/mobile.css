@@ -87,20 +87,28 @@
 
 /* --- Typography --- */
 .viewport-mobile .m-title-page,
-.viewport-mobile .display-title-mobile {
-  font-size: 1.125rem;
-  line-height: 1.15;
+.viewport-mobile .display-title-mobile,
+.viewport-mobile .page-title {
+  font-family: "Quicksand", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.2;
   letter-spacing: -0.01em;
+  text-transform: none;
 }
 
-.viewport-mobile .m-title-section {
-  font-size: 0.9375rem;
-  line-height: 1.2;
+.viewport-mobile .m-title-section,
+.viewport-mobile .section-title {
+  font-family: "Quicksand", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.25;
 }
 
 .viewport-mobile .m-title-card {
   font-size: 0.875rem;
   line-height: 1.25;
+  font-weight: 700;
 }
 
 .viewport-mobile .m-text-body {
@@ -113,20 +121,27 @@
   line-height: 1.35;
 }
 
+.viewport-mobile main h1.page-title,
 .viewport-mobile main h1.font-display {
-  font-size: 1.125rem;
-  line-height: 1.15;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  font-weight: 700;
 }
 
+.viewport-mobile main h2.page-title,
+.viewport-mobile main h2.section-title,
 .viewport-mobile main h2.font-display,
 .viewport-mobile main h2.text-xl.font-display {
-  font-size: 0.9375rem;
-  line-height: 1.2;
+  font-size: 1.05rem;
+  line-height: 1.25;
+  font-weight: 700;
 }
 
+.viewport-mobile main h3.section-title,
 .viewport-mobile main h3.font-display,
 .viewport-mobile main h3.text-lg.font-display {
-  font-size: 0.875rem;
+  font-size: 0.95rem;
+  font-weight: 700;
 }
 
 .viewport-mobile main .text-2xl {

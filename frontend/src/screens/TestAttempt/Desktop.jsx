@@ -23,14 +23,14 @@ export default function TestAttemptDesktop() {
   return (
     <div className="page-surface min-h-screen flex flex-col bg-white" data-testid="test-attempt-screen">
       <DashboardHeader />
-      <section className="bg-[#F7FBFC] border-b border-brand-gray-2">
+      <section className="bg-brand-surface-soft border-b border-brand-gray-2">
         <div className="max-w-[1440px] mx-auto px-10 py-7 flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-4">
             <div className="h-14 w-14 rounded-full bg-brand-pink flex items-center justify-center text-brand-dark border border-white shadow-sm shrink-0">
               <MessageSquareText size={22} strokeWidth={1.6} />
             </div>
             <div>
-              <h1 className="text-4xl font-display text-brand-dark mb-1">{session.assessment.title}</h1>
+              <h1 className="page-title mb-1">{session.assessment.title}</h1>
               <p className="text-brand-dark/55 font-medium">
                 {session.moduleTitle ? `${session.moduleTitle} — ` : ""}
                 {session.assessment.subtitle}

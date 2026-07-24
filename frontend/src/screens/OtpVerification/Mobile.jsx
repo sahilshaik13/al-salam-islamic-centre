@@ -27,7 +27,7 @@ export default function OtpVerificationMobile() {
   };
 
   return (
-    <div className="page-surface m-page-fill flex flex-col bg-[#F7FBFC]" data-testid="otp-screen">
+    <div className="page-surface m-page-fill flex flex-col bg-brand-surface-soft" data-testid="otp-screen">
       <AmbientGlows />
       <AuthHeader />
       <main className="m-main-center m-page relative z-10">
@@ -35,7 +35,7 @@ export default function OtpVerificationMobile() {
           <div className="w-11 h-11 mx-auto bg-brand-green/40 rounded-full flex items-center justify-center mb-3 mt-3">
             <MessageCircle size={20} strokeWidth={1.6} className="text-brand-dark" />
           </div>
-          <h2 className="font-display m-title-page text-brand-dark mb-1.5 px-3">{t("verifyWA")}</h2>
+          <h2 className="page-title mb-1.5 px-3">{t("verifyWA")}</h2>
           <p className="text-xs text-brand-dark/65 mb-1 px-3">{t("weSentTo")}</p>
           <p className="text-base font-semibold text-brand-dark mb-2">+968 9xxx xxxx</p>
           <button type="button" data-testid="change-phone-btn-top" onClick={() => navigate("/login")} className="text-xs text-brand-dark/70 underline mb-5">

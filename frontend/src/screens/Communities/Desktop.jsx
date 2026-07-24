@@ -1,160 +1,197 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { BookOpen, Heart, User, ChartBar, Users, ArrowRight } from "lucide-react";
+import { Users, ArrowRight, Lock } from "lucide-react";
 import AuthHeader from "@/components/AuthHeader";
 import { AmbientGlows, CornerLeaf } from "@/components/Decor";
-import { communities } from "@/data/mockData";
 import { useApp } from "@/context/AppContext";
-import { useProgress } from "@/context/ProgressContext";
+import { studentApi } from "@/lib/studentApi";
+import { communityBanner, communityLogo } from "@/lib/artwork";
+import { toast } from "sonner";
+import { canJoinCommunity } from "@/lib/genderGuardrails";
 
 const accentStyles = {
   green: {
-    iconBg: "bg-brand-green/30",
-    iconColor: "text-[#7CAF1A]",
-    chipBg: "bg-brand-green/30",
-    chipColor: "text-[#7CAF1A]",
-    barBg: "bg-brand-green/30",
-    barFill: "bg-[#9FC55C]",
     joinBg: "bg-brand-green hover:bg-brand-pink",
     border: "border-brand-green/30",
-    glow: "from-brand-green/20 to-transparent",
+    chipBg: "bg-brand-green/30",
+    chipColor: "text-[#7CAF1A]",
   },
   pink: {
-    iconBg: "bg-brand-pink/50",
-    iconColor: "text-[#D65B75]",
-    chipBg: "bg-brand-pink/50",
-    chipColor: "text-[#D65B75]",
-    barBg: "bg-brand-pink/40",
-    barFill: "bg-[#E396A6]",
     joinBg: "bg-brand-pink hover:bg-brand-green",
     border: "border-brand-pink/50",
-    glow: "from-brand-pink/30 to-transparent",
+    chipBg: "bg-brand-pink/50",
+    chipColor: "text-[#D65B75]",
   },
   blue: {
-    iconBg: "bg-brand-blue/40",
-    iconColor: "text-[#4A8E99]",
-    chipBg: "bg-brand-blue/40",
-    chipColor: "text-[#4A8E99]",
-    barBg: "bg-brand-blue/30",
-    barFill: "bg-[#6EBAC4]",
     joinBg: "bg-brand-blue hover:bg-brand-green",
     border: "border-brand-blue/50",
-    glow: "from-brand-blue/20 to-transparent",
+    chipBg: "bg-brand-blue/40",
+    chipColor: "text-[#4A8E99]",
   },
-  peach: {
-    iconBg: "bg-brand-peach/40",
-    iconColor: "text-[#D68B6B]",
-    chipBg: "bg-brand-peach/40",
-    chipColor: "text-[#D68B6B]",
-    barBg: "bg-brand-peach/40",
-    barFill: "bg-[#EAA585]",
+  orange: {
     joinBg: "bg-brand-peach hover:bg-brand-green",
     border: "border-brand-peach/50",
-    glow: "from-brand-peach/30 to-transparent",
+    chipBg: "bg-brand-peach/40",
+    chipColor: "text-[#D68B6B]",
   },
 };
 
+function mapAccent(color) {
+  if (color === "pink") return "pink";
+  if (color === "blue" || color === "teal") return "blue";
+  if (color === "orange") return "orange";
+  return "green";
+}
+
 export default function CommunitiesDesktop() {
-  const { user, t, l } = useApp();
-  const { getCourseProgress, getContinueTarget } = useProgress();
+  const { user, t, setEnrolledCommunities, enrolledCommunities, refreshMemberships } = useApp();
   const navigate = useNavigate();
+  const [rows, setRows] = useState([]);
+  const [suggestedIds, setSuggestedIds] = useState([]);
+  const [error, setError] = useState("");
+  const [busyId, setBusyId] = useState(null);
+
+  useEffect(() => {
+    studentApi
+      .communities()
+      .then((data) => {
+        setRows(data.communities || []);
+        setSuggestedIds(data.suggested_ids || []);
+      })
+      .catch((err) => setError(err.message));
+  }, []);
+
+  function joinedOrOpen(c) {
+    return (
+      enrolledCommunities.includes(c.id) ||
+      c.membership_status === "joined"
+    );
+  }
+
+  const suggested = rows.filter((c) => suggestedIds.includes(c.id) || c.suggested);
+  const rest = rows.filter((c) => !suggestedIds.includes(c.id) && !c.suggested);
+  const ordered = [...suggested, ...rest];
+
+  const onJoin = async (c) => {
+    if (joinedOrOpen(c)) {
+      navigate("/dashboard");
+      return;
+    }
+    const gate = canJoinCommunity(user, c);
+    if (c.can_join === false || !gate.ok) {
+      setError(c.join_blocked_reason || gate.reason || "This community is restricted for your profile.");
+      return;
+    }
+    setBusyId(c.id);
+    setError("");
+    try {
+      await studentApi.joinCommunity(c.id);
+      studentApi.trackClick({
+        event: "join_community",
+        target_type: "community",
+        target_id: c.id,
+        path: window.location.pathname,
+      });
+      setEnrolledCommunities((prev) => (prev.includes(c.id) ? prev : [...prev, c.id]));
+      try {
+        await refreshMemberships();
+      } catch {
+        /* local enrolled id is enough for dashboard */
+      }
+      toast.success(`Joined ${c.name}`);
+      navigate("/dashboard");
+    } catch (err) {
+      const msg = err?.message || "Could not join community";
+      setError(msg);
+      toast.error(msg);
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   return (
-    <div className="page-surface min-h-screen flex flex-col bg-[#F7FBFC]" data-testid="communities-screen">
+    <div className="page-surface min-h-screen flex flex-col bg-brand-surface-soft" data-testid="communities-screen">
       <AmbientGlows />
       <CornerLeaf position="top-right" />
-      <AuthHeader
-        rightSlot={
-          <img
-            alt="User Avatar"
-            src={user.avatar}
-            className="w-10 h-10 rounded-full object-cover border-2 border-brand-pink ms-2"
-            data-testid="communities-avatar"
-          />
-        }
-      />
+      <AuthHeader />
 
-      <main className="flex-grow max-w-[1200px] mx-auto w-full px-10 py-16 relative z-10">
-        <h1 className="font-display text-[4rem] leading-[1.05] tracking-tight uppercase text-brand-dark text-center mb-16">
-          Recommended Communities
+      <main className="flex-grow max-w-[1200px] mx-auto w-full px-10 py-12 relative z-10">
+        <h1 className="page-title text-center mb-3">
+          Communities
         </h1>
+        <p className="text-center text-brand-dark/60 mb-10 max-w-xl mx-auto">
+          Suggested for {user.name || "you"} based on gender
+          {user.is_convert ? " and convert status" : ""}. You can see all communities; join follows guardrails.
+        </p>
+        {error ? <p className="text-center text-red-600 mb-6">{error}</p> : null}
 
         <div className="grid grid-cols-2 gap-6 stagger" data-testid="community-grid">
-          {communities.map((c) => {
-            const a = accentStyles[c.accent];
-            const courseProgress = getCourseProgress(c.id);
-            const next = getContinueTarget(c.id);
+          {ordered.map((c) => {
+            const a = accentStyles[mapAccent(c.color)] || accentStyles.green;
+            const blocked = c.can_join === false || !canJoinCommunity(user, c).ok;
+            const blockReason = c.join_blocked_reason || canJoinCommunity(user, c).reason;
+            const joined = joinedOrOpen(c);
+            const banner = communityBanner(c);
+            const logo = communityLogo(c);
             return (
               <article
                 key={c.id}
-                className={`bg-white rounded-[1.875em] p-8 border ${a.border} shadow-sm relative overflow-hidden card-interactive`}
+                className={`bg-white rounded-[1.5em] overflow-hidden border ${a.border} shadow-sm flex flex-col`}
               >
-                <div className={`absolute inset-0 bg-gradient-to-br ${a.glow} pointer-events-none`} />
-                <div className="relative">
-                  <div className="flex items-start gap-4 mb-6">
-                    <div className={`w-16 h-16 ${a.iconBg} rounded-2xl flex items-center justify-center shrink-0`}>
-                      {c.icon === "arabic" ? (
-                        <span className={`text-3xl font-arabic ${a.iconColor}`}>الله</span>
-                      ) : c.icon === "heart" ? (
-                        <Heart size={28} strokeWidth={1.6} className={a.iconColor} />
-                      ) : (
-                        <BookOpen size={28} strokeWidth={1.6} className={a.iconColor} />
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <span className={`inline-block ${a.chipBg} ${a.chipColor} text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wider mb-2`}>
-                        {c.category}
-                      </span>
-                      <h3 className="text-2xl font-bold text-brand-dark leading-tight">{c.title}</h3>
-                      <p className="text-base text-brand-dark/60 mt-1">{c.subtitle}</p>
-                      <div className="flex flex-wrap gap-2 mt-3">
-                        <Chip>
-                          <User size={11} strokeWidth={1.8} /> Age {c.age}
-                        </Chip>
-                        <Chip>
-                          <ChartBar size={11} strokeWidth={1.8} /> Level {c.level}
-                        </Chip>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex justify-between text-[11px] font-bold text-brand-dark/65 uppercase tracking-wider mb-3">
-                    <span>
-                      {courseProgress.completed} / {courseProgress.total}{" "}
-                      <span className="font-normal text-brand-dark/45">STEPS</span>
-                    </span>
-                    <span className="truncate ml-2">NEXT: {next.title.toUpperCase()}</span>
-                  </div>
-                  <div className={`w-full ${a.barBg} rounded-full h-2 mb-8 overflow-hidden`}>
-                    <div
-                      className={`${a.barFill} h-2 rounded-full transition-all duration-700`}
-                      style={{ width: `${courseProgress.percent}%` }}
+                <div className="relative h-36 bg-brand-surface-soft overflow-hidden">
+                  <img src={banner} alt="" className="w-full h-full object-cover object-center" />
+                  {logo ? (
+                    <img
+                      src={logo}
+                      alt=""
+                      className="absolute bottom-3 start-3 w-12 h-12 rounded-xl bg-white/90 p-1.5 shadow"
                     />
+                  ) : null}
+                </div>
+                <div className="p-6 flex flex-col flex-1">
+                  <div className="flex flex-wrap gap-2 mb-2">
+                    <span className={`inline-block ${a.chipBg} ${a.chipColor} text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wider`}>
+                      {c.gender}
+                    </span>
+                    {(c.suggested || suggestedIds.includes(c.id)) && (
+                      <span className="inline-block bg-brand-green/25 text-[#5a8a12] text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wider">
+                        Suggested
+                      </span>
+                    )}
+                    {c.for_converts ? (
+                      <span className="inline-block bg-brand-peach/40 text-[#b86a4a] text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wider">
+                        Converts
+                      </span>
+                    ) : null}
                   </div>
-
-                  <div className="flex gap-3">
-                    <button
-                      data-testid={`join-${c.id}-btn`}
-                      onClick={() => navigate("/dashboard")}
-                      className={`flex-1 ${a.joinBg} text-brand-dark font-medium py-3 px-4 rounded-full flex items-center justify-center gap-2 transition-all duration-700 ease`}
-                    >
-                      <Users size={15} strokeWidth={1.7} /> {t("joinCommunity")}
-                    </button>
-                    <button
-                      data-testid={`view-${c.id}-btn`}
-                      onClick={() => navigate("/invite-result", { state: { communityId: c.id } })}
-                      className={`flex-1 bg-white border-2 ${a.border} text-brand-dark font-medium py-3 px-4 rounded-full hover:bg-gray-50 transition-all duration-700`}
-                    >
-                      {t("viewDetails")}
-                    </button>
-                  </div>
+                  <h3 className="text-xl font-bold text-brand-dark leading-tight">{c.name}</h3>
+                  <p className="text-sm text-brand-dark/60 mt-1 mb-4 line-clamp-2 flex-1">{c.description}</p>
+                  <p className="text-xs text-brand-dark/45 mb-4">
+                    {c.courses_count || 0} courses · {c.language}
+                  </p>
+                  <button
+                    data-testid={`join-${c.id}-btn`}
+                    disabled={blocked || busyId === c.id}
+                    onClick={() => onJoin(c)}
+                    className={`w-full ${blocked ? "bg-gray-100 text-brand-dark/40" : a.joinBg} text-brand-dark font-medium py-3 px-4 rounded-full flex items-center justify-center gap-2 transition-all`}
+                    title={blockReason || ""}
+                  >
+                    {blocked ? <Lock size={15} /> : <Users size={15} />}
+                    {joined
+                      ? "Open dashboard"
+                      : blocked
+                        ? blockReason || "Restricted"
+                        : busyId === c.id
+                          ? "…"
+                          : t("joinCommunity")}
+                  </button>
                 </div>
               </article>
             );
           })}
         </div>
 
-        <div className="mt-14 flex justify-center">
+        <div className="mt-12 flex justify-center">
           <button
             data-testid="continue-to-dashboard-btn"
             onClick={() => navigate("/dashboard")}
@@ -165,13 +202,5 @@ export default function CommunitiesDesktop() {
         </div>
       </main>
     </div>
-  );
-}
-
-function Chip({ children }) {
-  return (
-    <span className="inline-flex items-center gap-1 bg-gray-50 text-brand-dark/65 text-xs px-3 py-1.5 rounded-full border border-gray-100">
-      {children}
-    </span>
   );
 }

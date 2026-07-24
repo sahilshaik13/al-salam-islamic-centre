@@ -11,7 +11,7 @@ export default function AccessCodeDesktop() {
   const [code, setCode] = useState("");
 
   return (
-    <div className="page-surface min-h-screen flex flex-col bg-[#F7FBFC]" data-testid="access-code-screen">
+    <div className="page-surface min-h-screen flex flex-col bg-brand-surface-soft" data-testid="access-code-screen">
       <AmbientGlows />
       <FloralDecor side="right" />
       <AuthHeader />
@@ -33,7 +33,7 @@ export default function AccessCodeDesktop() {
           </div>
 
           <div className="text-center mb-8">
-            <h2 className="font-display text-4xl text-brand-dark mb-3 tracking-tight">
+            <h2 className="page-title mb-3">
               Temporary <span className="text-[#7CAF1A]">Access Code</span>
             </h2>
             <div className="w-12 h-px bg-brand-form-border/40 mx-auto mb-4" />

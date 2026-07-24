@@ -1,34 +1,35 @@
 import React from "react";
 
-/* Decorative SVG vines + glowing ambient blobs used on auth screens */
+const SITE = {
+  flower: "/assets/brand/site/heading-flower.svg",
+  flowerLeft: "/assets/brand/site/heading-flower-left.svg",
+  flowerFull: "/assets/brand/site/flower.svg",
+  birds: "/assets/brand/site/birds.gif",
+  sectionLeft: "/assets/brand/site/section-flower-left.svg",
+  sectionRight: "/assets/brand/site/section-flower-right.svg",
+};
+
+/** Official site flower accents for auth / marketing screens */
 export function FloralDecor({ side = "right" }) {
+  const isRight = side === "right";
   return (
-    <svg
-      className={`absolute top-0 ${side === "right" ? "right-0" : "left-0"} w-[280px] h-[420px] pointer-events-none opacity-50 -z-0`}
-      viewBox="0 0 280 420"
-      fill="none"
+    <div
+      className={`absolute top-0 ${isRight ? "right-0" : "left-0"} w-[min(42vw,320px)] h-[min(70vh,480px)] pointer-events-none -z-0 overflow-hidden`}
       aria-hidden="true"
     >
-      <path
-        d="M260 -20 C220 80, 280 180, 230 280 C190 360, 260 400, 250 440"
-        stroke="#C7C9D1"
-        strokeWidth="1"
-        fill="none"
+      <img
+        src={isRight ? SITE.flower : SITE.flowerLeft}
+        alt=""
+        className={`absolute ${isRight ? "top-0 right-0" : "top-0 left-0"} w-full max-w-[280px] opacity-55`}
+        decoding="async"
       />
-      <circle cx="245" cy="80" r="3.5" fill="#DAECB8" />
-      <circle cx="226" cy="220" r="3" fill="#FAD8DF" />
-      <circle cx="232" cy="340" r="2.5" fill="#AEDBE1" />
-      <path
-        d="M245 90 q-12 0 -10 14 q10 -2 10 -14 z"
-        fill="#DAECB8"
-        opacity="0.6"
+      <img
+        src={SITE.birds}
+        alt=""
+        className={`absolute bottom-8 ${isRight ? "right-6" : "left-6"} w-28 sm:w-36 opacity-90 drop-shadow-sm`}
+        decoding="async"
       />
-      <path
-        d="M230 230 q-10 -2 -8 12 q10 -2 8 -12 z"
-        fill="#FAD8DF"
-        opacity="0.6"
-      />
-    </svg>
+    </div>
   );
 }
 
@@ -37,6 +38,20 @@ export function AmbientGlows() {
     <>
       <div className="ambient-glow ambient-glow-tl" aria-hidden="true" />
       <div className="ambient-glow pink ambient-glow-br" aria-hidden="true" />
+      <img
+        src={SITE.sectionLeft}
+        alt=""
+        className="absolute bottom-0 left-0 w-40 opacity-30 pointer-events-none select-none"
+        decoding="async"
+        aria-hidden="true"
+      />
+      <img
+        src={SITE.sectionRight}
+        alt=""
+        className="absolute top-24 right-0 w-36 opacity-25 pointer-events-none select-none hidden sm:block"
+        decoding="async"
+        aria-hidden="true"
+      />
     </>
   );
 }
@@ -48,21 +63,27 @@ export function CornerLeaf({ position = "top-right" }) {
     "bottom-right": "bottom-0 right-0",
     "bottom-left": "bottom-0 left-0",
   };
+  const src =
+    position.includes("left") ? SITE.flowerLeft : SITE.flower;
   return (
-    <svg
-      className={`absolute ${map[position]} w-[200px] h-[200px] opacity-40 pointer-events-none`}
-      viewBox="0 0 200 200"
-      fill="none"
+    <img
+      src={src}
+      alt=""
+      className={`absolute ${map[position]} w-[180px] sm:w-[220px] opacity-45 pointer-events-none select-none`}
+      decoding="async"
       aria-hidden="true"
-    >
-      <path
-        d="M180 0 C160 60, 200 100, 160 160 C140 180, 120 200, 100 200"
-        stroke="#DAECB8"
-        strokeWidth="1.2"
-        fill="none"
-      />
-      <circle cx="170" cy="80" r="4" fill="#DAECB8" />
-      <circle cx="148" cy="140" r="3" fill="#FAD8DF" />
-    </svg>
+    />
+  );
+}
+
+export function BrandBirds({ className = "w-28" }) {
+  return (
+    <img
+      src={SITE.birds}
+      alt=""
+      className={`pointer-events-none select-none ${className}`}
+      decoding="async"
+      aria-hidden="true"
+    />
   );
 }

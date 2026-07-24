@@ -34,7 +34,7 @@ function ConditionalBottomNav() {
   const { isMobile } = useViewport();
   const location = useLocation();
   const path = location.pathname;
-  const authedPrefixes = ["/dashboard", "/course", "/live-classes", "/profile"];
+  const authedPrefixes = ["/dashboard", "/communities", "/course", "/live-classes", "/profile"];
   const show = authedPrefixes.some((p) => path === p || path.startsWith(p + "/") || path === p);
   if (!isMobile || !show) return null;
   return <MobileBottomNav />;

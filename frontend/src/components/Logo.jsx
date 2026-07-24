@@ -1,7 +1,7 @@
 import React from "react";
 import { useApp } from "@/context/AppContext";
 
-const LOGO_SRC = "/logo-6.svg";
+const LOGO_SRC = "/assets/brand/site/logo.svg";
 
 const HEIGHTS = {
   xs: "h-[46px] max-w-[198px]",

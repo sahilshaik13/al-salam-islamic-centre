@@ -27,7 +27,7 @@ export default function InviteResultDesktop() {
   const goDashboard = () => navigate("/dashboard");
 
   return (
-    <div className="page-surface min-h-screen flex flex-col bg-[#F7FBFC]" data-testid="invite-screen">
+    <div className="page-surface min-h-screen flex flex-col bg-brand-surface-soft" data-testid="invite-screen">
       <AmbientGlows />
       <CornerLeaf position="top-left" />
       <CornerLeaf position="top-right" />
@@ -43,12 +43,12 @@ export default function InviteResultDesktop() {
       />
 
       <main className="flex-grow max-w-[1200px] mx-auto w-full px-10 py-14 relative z-10">
-        <h1 className="font-display text-[4.2rem] leading-[1.05] tracking-tight uppercase text-brand-dark text-center mb-14">
+        <h1 className="page-title text-center mb-8">
           {t("communityInvitation")}
         </h1>
 
         <div className="bg-white rounded-[1.875em] border border-brand-green/30 shadow-sm p-8 max-w-4xl mx-auto" data-testid="invite-card">
-          <div className="bg-[#F7FBFC] rounded-[1.875em] border border-brand-blue/30 p-7 mb-6">
+          <div className="bg-brand-surface-soft rounded-[1.875em] border border-brand-blue/30 p-7 mb-6">
             <div className="flex flex-row gap-6 mb-6">
               <div className="w-24 h-24 bg-brand-green/30 rounded-[1.875em] flex items-center justify-center shrink-0">
                 <BookOpen size={36} strokeWidth={1.5} className="text-brand-dark/75" />
@@ -57,7 +57,7 @@ export default function InviteResultDesktop() {
                 <span className="inline-block bg-brand-pink/60 text-brand-dark text-[10px] font-bold uppercase tracking-wider py-1 px-3 rounded-full mb-2">
                   {t("invitedCommunity")}
                 </span>
-                <h3 className="font-display text-3xl text-brand-dark mb-2">
+                <h3 className="section-title mb-2">
                   {l(community, "title")} — {l(community, "subtitle")}
                 </h3>
                 <div className="flex flex-wrap items-center gap-2 text-sm text-brand-dark/70 mb-3">
@@ -107,7 +107,7 @@ export default function InviteResultDesktop() {
             </button>
           </div>
 
-          <div className="bg-[#F7FBFC] rounded-xl border border-brand-green/20 p-4 flex items-center gap-3 text-sm text-brand-dark/80">
+          <div className="bg-brand-surface-soft rounded-xl border border-brand-green/20 p-4 flex items-center gap-3 text-sm text-brand-dark/80">
             <Info size={18} strokeWidth={1.6} className="text-brand-blue shrink-0" />
             <p>
               You can view and manage all your communities and courses from your{" "}
@@ -128,7 +128,7 @@ export default function InviteResultDesktop() {
 
         <div className="mt-8 bg-white rounded-[1.875em] border border-brand-green/30 shadow-sm p-6 flex flex-row items-center justify-between gap-6 max-w-4xl mx-auto" data-testid="support-banner">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-[#F7FBFC] rounded-full flex items-center justify-center text-brand-dark/55 shrink-0">
+            <div className="w-12 h-12 bg-brand-surface-soft rounded-full flex items-center justify-center text-brand-dark/55 shrink-0">
               <Headphones size={20} strokeWidth={1.6} />
             </div>
             <div>

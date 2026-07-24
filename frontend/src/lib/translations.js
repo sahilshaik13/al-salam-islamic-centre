@@ -57,7 +57,8 @@ export const translations = {
     studentName: "Student name",
     namePlaceholder: "Enter your full name",
     gender: "Gender",
-    genderHelp: "This helps us recommend gender-appropriate content.",
+    genderHelp: "Used for community eligibility. Locked after you finish setup.",
+    convertHelp: "Used for community suggestions. Locked after you finish setup.",
     male: "Male",
     female: "Female",
     currentLevel: "Current level",
@@ -127,6 +128,7 @@ export const translations = {
     membersActive: "Members • Last active",
 
     resumeCourse: "Resume course",
+    startCourse: "Start course",
     completed: "Completed",
 
     // Screen 9
@@ -379,7 +381,8 @@ export const translations = {
     studentName: "اسم الطالب",
     namePlaceholder: "أدخل اسمك الكامل",
     gender: "النوع",
-    genderHelp: "يساعدنا ذلك في اقتراح محتوى مناسب.",
+    genderHelp: "يُستخدم لأهلية المجتمعات. يُقفل بعد إتمام الإعداد.",
+    convertHelp: "يُستخدم لاقتراح المجتمعات. يُقفل بعد إتمام الإعداد.",
     male: "ذكر",
     female: "أنثى",
     currentLevel: "المستوى الحالي",
@@ -445,6 +448,7 @@ export const translations = {
     membersActive: "أعضاء • آخر نشاط",
 
     resumeCourse: "استئناف الدورة",
+    startCourse: "ابدأ الدورة",
     completed: "مكتمل",
 
     yourProgress: "تقدمك",

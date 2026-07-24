@@ -1,15 +1,15 @@
-import { useCallback, useMemo, useEffect } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { useApp } from "@/context/AppContext";
 import { useProgress } from "@/context/ProgressContext";
-import { pickLocalized } from "@/lib/i18n";
+import { studentApi } from "@/lib/studentApi";
+import { mapApiTest } from "@/lib/mapApiContent";
 import {
   getAssessment,
   getQuestionCorrectAnswer,
   computeAssessmentScore,
 } from "@/lib/assessments";
-import { getModuleById } from "@/lib/courseProgress";
 
 const EMPTY_SESSION = {
   currentQuestionId: null,
@@ -19,32 +19,93 @@ const EMPTY_SESSION = {
   score: null,
 };
 
-const EMPTY_QUESTIONS = [];
+function trackerFor(session, question, currentQuestionId) {
+  if (question.id === currentQuestionId) return "current";
+  if (session.revealed[question.id]) {
+    const correct = question.correct;
+    const ans = session.answers[question.id];
+    if (correct == null || correct === "") return "saved";
+    return String(ans) === String(correct) ? "correct" : "incorrect";
+  }
+  if (session.answers[question.id] != null) return "saved";
+  return "pending";
+}
 
 export function useTestAttemptSession(courseId, testId) {
   const navigate = useNavigate();
-  const { t, lang, l } = useApp();
-  const assessment = useMemo(() => {
-    if (!testId) return null;
-    try {
-      return getAssessment(testId);
-    } catch {
-      return null;
-    }
-  }, [testId]);
+  const { t, l } = useApp();
+  const { canAccessTest, submitTest: submitTestProgress } = useProgress();
 
-  const {
-    getTestSession,
-    getTestQuestionsState,
-    setTestAnswer,
-    revealTestAnswer,
-    goToTestQuestion,
-    clearCurrentTestAnswer,
-    submitTest,
-    canAccessTest,
-  } = useProgress();
+  const [assessment, setAssessment] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [session, setSession] = useState(EMPTY_SESSION);
 
   useEffect(() => {
+    if (!testId) return;
+    let cancelled = false;
+    setLoading(true);
+
+    const load = async () => {
+      try {
+        if (localStorage.getItem("mas_student_token")) {
+          const doc = await studentApi.test(testId);
+          if (cancelled) return;
+          const mapped = mapApiTest(doc);
+          setAssessment(mapped);
+          setSession({
+            currentQuestionId: mapped.questions[0]?.id ?? null,
+            answers: {},
+            revealed: {},
+            submitted: false,
+            score: null,
+          });
+          return;
+        }
+      } catch {
+        /* fall through to mock */
+      }
+
+      try {
+        const mock = getAssessment(testId);
+        if (cancelled) return;
+        setAssessment({
+          id: mock.id,
+          title: mock.title,
+          titleAr: mock.titleAr,
+          subtitle: mock.subtitle,
+          subtitleAr: mock.subtitleAr,
+          passingScore: mock.passingScore,
+          moduleId: mock.moduleId,
+          questions: mock.questions.map((q, i) => ({
+            ...q,
+            number: q.number ?? i + 1,
+            prompt: q.prompt,
+            correct: q.correct,
+          })),
+        });
+        setSession({
+          currentQuestionId: mock.questions[0]?.id ?? null,
+          answers: {},
+          revealed: {},
+          submitted: false,
+          score: null,
+        });
+      } catch {
+        if (!cancelled) setAssessment(null);
+      }
+    };
+
+    load().finally(() => {
+      if (!cancelled) setLoading(false);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [testId]);
+
+  useEffect(() => {
+    if (loading) return;
     if (!testId || !assessment) {
       navigate(`/course/${courseId}`, { replace: true });
       return;
@@ -53,15 +114,16 @@ export function useTestAttemptSession(courseId, testId) {
       toast.message(t("finishAssessmentGate"));
       navigate(`/course/${courseId}`, { replace: true });
     }
-  }, [courseId, testId, assessment, canAccessTest, navigate, t]);
-
-  const session =
-    testId && assessment ? getTestSession(courseId, testId) : EMPTY_SESSION;
+  }, [courseId, testId, assessment, canAccessTest, navigate, t, loading]);
 
   const questions = useMemo(() => {
-    if (!testId || !assessment) return EMPTY_QUESTIONS;
-    return getTestQuestionsState(courseId, testId);
-  }, [testId, assessment, courseId, getTestQuestionsState]);
+    if (!assessment) return [];
+    return assessment.questions.map((q) => ({
+      ...q,
+      trackerStatus: trackerFor(session, q, session.currentQuestionId),
+    }));
+  }, [assessment, session]);
+
   const currentQuestionId = session.currentQuestionId;
   const currentQuestion =
     questions.find((q) => q.id === currentQuestionId) ?? questions[0] ?? null;
@@ -69,119 +131,149 @@ export function useTestAttemptSession(courseId, testId) {
     currentQuestionId != null ? session.answers[currentQuestionId] ?? null : null;
   const revealed =
     currentQuestionId != null ? Boolean(session.revealed[currentQuestionId]) : false;
-  const correctAnswer =
-    testId && currentQuestionId != null
-      ? getQuestionCorrectAnswer(testId, currentQuestionId)
-      : null;
+
+  const correctAnswer = useMemo(() => {
+    if (!currentQuestion) return null;
+    if (currentQuestion.correct != null) return currentQuestion.correct;
+    try {
+      return getQuestionCorrectAnswer(testId, currentQuestionId);
+    } catch {
+      return null;
+    }
+  }, [currentQuestion, testId, currentQuestionId]);
 
   const totalCount = questions.length;
   const answeredCount = Object.keys(session.answers).length;
-  const checkedCount = Object.keys(session.revealed).filter(
-    (id) => session.revealed[id]
-  ).length;
+  const checkedCount = Object.keys(session.revealed).filter((id) => session.revealed[id]).length;
   const correctCount = questions.filter((q) => q.trackerStatus === "correct").length;
   const incorrectCount = questions.filter((q) => q.trackerStatus === "incorrect").length;
-  const progressPercent = totalCount
-    ? Math.round((checkedCount / totalCount) * 100)
-    : 0;
+  const progressPercent = totalCount ? Math.round((checkedCount / totalCount) * 100) : 0;
 
   const trackerItems = useMemo(
     () =>
-      questions.map((q) => ({
+      questions.map((q, i) => ({
         id: q.id,
-        number: q.number ?? questions.indexOf(q) + 1,
-        label: t("questionN", { n: q.number ?? questions.indexOf(q) + 1 }),
+        number: q.number ?? i + 1,
+        label: t("questionN", { n: q.number ?? i + 1 }),
         trackerStatus: q.trackerStatus,
       })),
     [questions, t]
   );
 
-  const moduleTitle = assessment?.moduleId
-    ? pickLocalized(getModuleById(assessment.moduleId), "title", lang) || ""
-    : "";
+  const moduleTitle = assessment?.chapterName || assessment?.moduleId || "";
 
   const goBack = useCallback(() => navigate(`/course/${courseId}`), [navigate, courseId]);
 
-  const selectOption = useCallback(
-    (optionId) => {
-      if (!testId || currentQuestionId == null) return;
-      setTestAnswer(courseId, testId, currentQuestionId, optionId);
-    },
-    [courseId, testId, currentQuestionId, setTestAnswer]
-  );
+  const selectOption = useCallback((optionId) => {
+    if (currentQuestionId == null) return;
+    setSession((s) => ({
+      ...s,
+      answers: { ...s.answers, [currentQuestionId]: optionId },
+      revealed: { ...s.revealed, [currentQuestionId]: false },
+    }));
+  }, [currentQuestionId]);
 
   const handlePrevious = useCallback(() => {
-    if (!testId) return;
     const idx = questions.findIndex((q) => q.id === currentQuestionId);
-    if (idx > 0) goToTestQuestion(courseId, testId, questions[idx - 1].id);
-  }, [courseId, testId, currentQuestionId, questions, goToTestQuestion]);
+    if (idx > 0) {
+      setSession((s) => ({ ...s, currentQuestionId: questions[idx - 1].id }));
+    }
+  }, [questions, currentQuestionId]);
 
   const handleNext = useCallback(() => {
-    if (!testId || !selected) {
+    if (!selected && selected !== 0 && selected !== false) {
       toast.message(t("selectAnswerFirst"));
       return;
     }
     if (!revealed) {
-      revealTestAnswer(courseId, testId, currentQuestionId);
-      const isCorrect = selected === correctAnswer;
-      toast[isCorrect ? "success" : "error"](
-        isCorrect ? t("correctAnswerToast") : t("incorrectAnswerToast")
-      );
+      setSession((s) => ({
+        ...s,
+        revealed: { ...s.revealed, [currentQuestionId]: true },
+      }));
+      const isObjective =
+        currentQuestion &&
+        ["Multiple Choice", "True / False", "True/False", "mcq", "listen_mcq", "Matching"].includes(
+          currentQuestion.type
+        );
+      if (isObjective && correctAnswer != null && correctAnswer !== "") {
+        const isCorrect = String(selected) === String(correctAnswer);
+        toast[isCorrect ? "success" : "error"](
+          isCorrect ? t("correctAnswerToast") : t("incorrectAnswerToast")
+        );
+      } else {
+        toast.message("Answer saved");
+      }
       return;
     }
     const idx = questions.findIndex((q) => q.id === currentQuestionId);
     if (idx < questions.length - 1) {
-      goToTestQuestion(courseId, testId, questions[idx + 1].id);
+      setSession((s) => ({ ...s, currentQuestionId: questions[idx + 1].id }));
     } else {
       toast.message(t("lastQuestionReady"));
     }
   }, [
-    courseId,
-    testId,
-    currentQuestionId,
     selected,
     revealed,
+    currentQuestionId,
+    currentQuestion,
     correctAnswer,
-    revealTestAnswer,
-    goToTestQuestion,
     questions,
     t,
   ]);
 
   const handleClear = useCallback(() => {
-    if (!testId || currentQuestionId == null) return;
-    clearCurrentTestAnswer(courseId, testId, currentQuestionId);
-  }, [courseId, testId, currentQuestionId, clearCurrentTestAnswer]);
+    if (currentQuestionId == null) return;
+    setSession((s) => {
+      const answers = { ...s.answers };
+      const revealedMap = { ...s.revealed };
+      delete answers[currentQuestionId];
+      delete revealedMap[currentQuestionId];
+      return { ...s, answers, revealed: revealedMap };
+    });
+  }, [currentQuestionId]);
 
-  const handleSubmit = useCallback(() => {
+  const handleSubmit = useCallback(async () => {
     if (!testId || !assessment) return;
     const unchecked = totalCount - checkedCount;
     if (unchecked > 0) {
       toast.warning(t("uncheckedWarning", { count: unchecked }));
     }
-    const score = computeAssessmentScore(session, testId);
-    submitTest(courseId, testId);
-    const passed = score >= assessment.passingScore;
-    const title = l(assessment, "title");
-    toast[passed ? "success" : "error"](
-      passed
-        ? t("assessmentPassedToast", { title, score })
-        : t("assessmentSubmittedToast", {
-            title,
-            score,
-            pass: assessment.passingScore,
-          })
-    );
-    goBack();
+    try {
+      const result = await submitTestProgress(courseId, testId, session.answers);
+      const score =
+        result?.score ??
+        (() => {
+          try {
+            return computeAssessmentScore(
+              { answers: session.answers, revealed: session.revealed },
+              testId
+            );
+          } catch {
+            return 0;
+          }
+        })();
+      const passMark = assessment.passingScore || 70;
+      const passed = result?.passed ?? score >= passMark;
+      const title = l(assessment, "title") || assessment.title;
+      toast[passed ? "success" : "error"](
+        passed
+          ? t("assessmentPassedToast", { title, score })
+          : t("assessmentSubmittedToast", { title, score, pass: passMark })
+      );
+      goBack();
+    } catch (err) {
+      toast.error(err?.message || "Could not submit test");
+    }
   }, [
     courseId,
     testId,
-    submitTest,
-    goBack,
+    assessment,
+    session.answers,
+    session.revealed,
     totalCount,
     checkedCount,
-    assessment,
-    session,
+    submitTestProgress,
+    goBack,
     t,
     l,
   ]);
@@ -191,7 +283,7 @@ export function useTestAttemptSession(courseId, testId) {
       const isSelected = selected === optionId;
       const isCorrectOption = optionId === correctAnswer;
       if (revealed) {
-        if (isCorrectOption)
+        if (correctAnswer != null && correctAnswer !== "" && isCorrectOption)
           return "border-brand-green bg-brand-green/15 ring-1 ring-brand-green";
         if (isSelected && !isCorrectOption)
           return "border-rose-400 bg-rose-50 ring-1 ring-rose-300";
@@ -203,27 +295,22 @@ export function useTestAttemptSession(courseId, testId) {
     [selected, revealed, correctAnswer]
   );
 
-  const jumpToQuestion = useCallback(
-    (questionId) => {
-      if (!testId) return;
-      goToTestQuestion(courseId, testId, questionId);
-    },
-    [courseId, testId, goToTestQuestion]
-  );
+  const jumpToQuestion = useCallback((questionId) => {
+    setSession((s) => ({ ...s, currentQuestionId: questionId }));
+  }, []);
 
   const currentQuestionNumber =
     currentQuestion?.number ??
-    (currentQuestionId
-      ? questions.findIndex((q) => q.id === currentQuestionId) + 1
-      : 0);
+    (currentQuestionId ? questions.findIndex((q) => q.id === currentQuestionId) + 1 : 0);
 
   return useMemo(
     () => ({
+      loading,
       assessment: assessment
         ? {
             ...assessment,
-            title: l(assessment, "title"),
-            subtitle: l(assessment, "subtitle"),
+            title: l(assessment, "title") || assessment.title || "",
+            subtitle: l(assessment, "subtitle") || assessment.subtitle || "",
           }
         : { title: "", subtitle: "", passingScore: 70, moduleId: "" },
       questions,
@@ -254,6 +341,7 @@ export function useTestAttemptSession(courseId, testId) {
       isListenQuestion: currentQuestion?.type === "listen_mcq",
     }),
     [
+      loading,
       assessment,
       questions,
       currentQuestion,

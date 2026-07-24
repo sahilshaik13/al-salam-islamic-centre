@@ -24,6 +24,7 @@ import {
   isTestPassed,
   getLessonTitle,
 } from "@/lib/courseProgress";
+import { studentApi } from "@/lib/studentApi";
 
 const ProgressContext = createContext(null);
 
@@ -145,10 +146,86 @@ export function ProgressProvider({ children }) {
   const initial = useRef(getInitialSessionProgress());
   const [lessonStatuses, setLessonStatuses] = useState(initial.current.lessonStatuses);
   const [testSessions, setTestSessions] = useState(initial.current.testSessions);
+  /** courseId → lessonId → { can_access, completed } from BFF */
+  const [apiUnlockMaps, setApiUnlockMaps] = useState({});
+  /** Courses the learner has actually started (progress or start click). */
+  const [startedCourses, setStartedCourses] = useState(() => new Set());
 
   useEffect(() => {
     saveSessionProgress({ lessonStatuses, testSessions });
   }, [lessonStatuses, testSessions]);
+
+  useEffect(() => {
+    const token = localStorage.getItem("mas_student_token");
+    if (!token) return;
+    let cancelled = false;
+    studentApi
+      .progress()
+      .then((data) => {
+        if (cancelled) return;
+        setLessonStatuses((prev) => {
+          const next = { ...prev };
+          for (const row of data.lessons || []) {
+            if (row.course_id && row.lesson_id) {
+              next[lessonKey(row.course_id, row.lesson_id)] = "completed";
+            }
+          }
+          return next;
+        });
+        setTestSessions((prev) => {
+          const next = { ...prev };
+          for (const row of data.tests || []) {
+            if (!row.test_id) continue;
+            const key = testKey(row.course_id || "api", row.test_id);
+            next[key] = {
+              ...(next[key] || buildEmptyTestSession(row.test_id)),
+              submitted: true,
+              score: row.score ?? 0,
+              answers: row.answers || {},
+            };
+          }
+          return next;
+        });
+        const ids = new Set(data.started_courses || []);
+        for (const row of data.lessons || []) {
+          if (row.course_id) ids.add(row.course_id);
+        }
+        setStartedCourses(ids);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const hydrateCourseUnlock = useCallback(async (courseId) => {
+    if (!courseId || !localStorage.getItem("mas_student_token")) return null;
+    try {
+      const data = await studentApi.courseProgress(courseId);
+      const map = {};
+      for (const ch of data.chapters || []) {
+        for (const les of ch.lessons || []) {
+          map[les.id] = {
+            can_access: Boolean(les.can_access),
+            completed: Boolean(les.completed),
+          };
+        }
+      }
+      setApiUnlockMaps((prev) => ({ ...prev, [courseId]: map }));
+      setLessonStatuses((prev) => {
+        const next = { ...prev };
+        for (const [lid, st] of Object.entries(map)) {
+          const key = lessonKey(courseId, lid);
+          if (st.completed) next[key] = "completed";
+          else if (st.can_access && next[key] !== "completed") next[key] = "progress";
+        }
+        return next;
+      });
+      return map;
+    } catch {
+      return null;
+    }
+  }, []);
 
   const getLessonStatus = useCallback(
     (courseId, lessonId) =>
@@ -160,6 +237,28 @@ export function ProgressProvider({ children }) {
     (courseId) => countCourseSteps(lessonStatuses, testSessions, courseId),
     [lessonStatuses, testSessions]
   );
+
+  const hasStartedCourse = useCallback(
+    (courseId) => {
+      if (!courseId) return false;
+      if (startedCourses.has(courseId)) return true;
+      const prefix = `${courseId}:`;
+      return Object.entries(lessonStatuses).some(
+        ([key, status]) => key.startsWith(prefix) && status === "completed"
+      );
+    },
+    [startedCourses, lessonStatuses]
+  );
+
+  const markCourseStarted = useCallback((courseId) => {
+    if (!courseId) return;
+    setStartedCourses((prev) => {
+      if (prev.has(courseId)) return prev;
+      const next = new Set(prev);
+      next.add(courseId);
+      return next;
+    });
+  }, []);
 
   const getModulesWithProgress = useCallback(
     (courseId) =>
@@ -289,19 +388,28 @@ export function ProgressProvider({ children }) {
 
   const canAccessLesson = useCallback(
     (courseId, lessonId) => {
+      const api = apiUnlockMaps[courseId]?.[lessonId];
+      if (api) return Boolean(api.can_access || api.completed);
+
       const item = getCoursePath().find((p) => p.id === lessonId && p.type === "lesson");
-      if (!item) return false;
+      if (!item) {
+        // API course lesson: allow until unlock map says otherwise (hydrated on course open)
+        return true;
+      }
       if (!isModuleUnlocked(lessonStatuses, testSessions, courseId, item.moduleId)) return false;
       const status = getLessonStatus(courseId, lessonId);
       return status === "progress" || status === "completed";
     },
-    [getLessonStatus, lessonStatuses, testSessions]
+    [getLessonStatus, lessonStatuses, testSessions, apiUnlockMaps]
   );
 
   const canAccessTest = useCallback(
     (courseId, testId) => {
       const item = getCoursePath().find((p) => p.id === testId && p.type === "test");
-      if (!item) return false;
+      if (!item) {
+        // Optional chapter tests from API — accessible once linked from course UI
+        return Boolean(testId);
+      }
       if (!isModuleUnlocked(lessonStatuses, testSessions, courseId, item.moduleId)) return false;
       return isModuleLessonsComplete(lessonStatuses, courseId, item.moduleId);
     },
@@ -344,32 +452,40 @@ export function ProgressProvider({ children }) {
     [lessonStatuses, testSessions, getContinueTarget]
   );
 
-  const markLessonComplete = useCallback((courseId, lessonId) => {
-    setLessonStatuses((prev) => {
-      const next = { ...prev };
-      const key = lessonKey(courseId, lessonId);
-      next[key] = "completed";
-
-      const path = getCoursePath();
-      const idx = path.findIndex((p) => p.id === lessonId && p.type === "lesson");
-      if (idx < 0) return next;
-
-      const following = path[idx + 1];
-      if (following?.type === "lesson") {
-        const followKey = lessonKey(courseId, following.id);
-        if (next[followKey] === "locked") next[followKey] = "progress";
-      } else if (following?.type === "test") {
-        const moduleId = path[idx].moduleId;
-        const afterTestIdx = path.findIndex(
-          (p, i) => i > idx && p.type === "lesson" && p.moduleId !== moduleId
-        );
-        if (afterTestIdx >= 0) {
-          /* next module lesson unlocks after test is passed — handled in submitTest */
-        }
+  const markLessonComplete = useCallback(
+    async (courseId, lessonId) => {
+      if (localStorage.getItem("mas_student_token")) {
+        await studentApi.completeLesson(courseId, lessonId);
+        await hydrateCourseUnlock(courseId);
       }
-      return next;
-    });
-  }, []);
+      if (courseId) {
+        setStartedCourses((prev) => {
+          if (prev.has(courseId)) return prev;
+          const next = new Set(prev);
+          next.add(courseId);
+          return next;
+        });
+      }
+
+      setLessonStatuses((prev) => {
+        const next = { ...prev };
+        const key = lessonKey(courseId, lessonId);
+        next[key] = "completed";
+
+        const path = getCoursePath();
+        const idx = path.findIndex((p) => p.id === lessonId && p.type === "lesson");
+        if (idx < 0) return next;
+
+        const following = path[idx + 1];
+        if (following?.type === "lesson") {
+          const followKey = lessonKey(courseId, following.id);
+          if (next[followKey] === "locked") next[followKey] = "progress";
+        }
+        return next;
+      });
+    },
+    [hydrateCourseUnlock]
+  );
 
   const unlockNextModuleAfterTest = useCallback((courseId, testId) => {
     const path = getCoursePath();
@@ -476,17 +592,43 @@ export function ProgressProvider({ children }) {
   );
 
   const submitTest = useCallback(
-    (courseId, testId) => {
-      setTestSessions((prev) => {
-        const key = testKey(courseId, testId);
-        const current = prev[key] ?? buildEmptyTestSession(testId);
-        const score = computeAssessmentScore(current, testId);
-        const passed = score >= getAssessment(testId).passingScore;
-        if (passed) unlockNextModuleAfterTest(courseId, testId);
-        return { ...prev, [key]: { ...current, submitted: true, score } };
-      });
+    async (courseId, testId, answersOverride = null) => {
+      const key = testKey(courseId, testId);
+      const current = testSessions[key] ?? buildEmptyTestSession(testId);
+      const answers = answersOverride ?? current.answers ?? {};
+
+      let score = 0;
+      let passed = false;
+      if (localStorage.getItem("mas_student_token")) {
+        try {
+          const row = await studentApi.submitTest(testId, {
+            course_id: courseId,
+            answers,
+          });
+          score = row.score ?? 0;
+          passed = Boolean(row.passed);
+        } catch (err) {
+          // Fall back to local mock scoring for offline/demo
+          try {
+            score = computeAssessmentScore({ ...current, answers }, testId);
+            passed = score >= getAssessment(testId).passingScore;
+          } catch {
+            throw err;
+          }
+        }
+      } else {
+        score = computeAssessmentScore({ ...current, answers }, testId);
+        passed = score >= getAssessment(testId).passingScore;
+      }
+
+      if (passed) unlockNextModuleAfterTest(courseId, testId);
+      setTestSessions((prev) => ({
+        ...prev,
+        [key]: { ...current, answers, submitted: true, score },
+      }));
+      return { score, passed };
     },
-    [unlockNextModuleAfterTest]
+    [unlockNextModuleAfterTest, testSessions]
   );
 
   const getProfileStats = useCallback(() => {
@@ -534,6 +676,8 @@ export function ProgressProvider({ children }) {
     () => ({
       getLessonStatus,
       getCourseProgress,
+      hasStartedCourse,
+      markCourseStarted,
       getModulesWithProgress,
       getContinueLessonId,
       getContinueTarget,
@@ -541,6 +685,7 @@ export function ProgressProvider({ children }) {
       canAccessLesson,
       canAccessTest,
       markLessonComplete,
+      hydrateCourseUnlock,
       getTestSession,
       getTestQuestionsState,
       setTestAnswer,
@@ -554,6 +699,8 @@ export function ProgressProvider({ children }) {
     [
       getLessonStatus,
       getCourseProgress,
+      hasStartedCourse,
+      markCourseStarted,
       getModulesWithProgress,
       getContinueLessonId,
       getContinueTarget,
@@ -561,6 +708,7 @@ export function ProgressProvider({ children }) {
       canAccessLesson,
       canAccessTest,
       markLessonComplete,
+      hydrateCourseUnlock,
       getTestSession,
       getTestQuestionsState,
       setTestAnswer,

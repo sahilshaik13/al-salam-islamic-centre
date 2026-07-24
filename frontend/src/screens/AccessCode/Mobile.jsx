@@ -11,7 +11,7 @@ export default function AccessCodeMobile() {
   const [code, setCode] = useState("");
 
   return (
-    <div className="page-surface m-page-fill flex flex-col bg-[#F7FBFC]" data-testid="access-code-screen">
+    <div className="page-surface m-page-fill flex flex-col bg-brand-surface-soft" data-testid="access-code-screen">
       <AmbientGlows />
       <AuthHeader />
 
@@ -32,7 +32,7 @@ export default function AccessCodeMobile() {
           </div>
 
           <div className="text-center mb-4">
-            <h2 className="font-display m-title-page text-brand-dark mb-1.5 tracking-tight">
+            <h2 className="page-title mb-1.5">
               Temporary <span className="text-[#7CAF1A]">Access Code</span>
             </h2>
             <div className="w-10 h-px bg-brand-form-border/40 mx-auto mb-3" />

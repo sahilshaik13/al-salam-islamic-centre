@@ -36,31 +36,63 @@
 }
 
 /* =========================================================
-   Markaz Al Salam Academy — Serene Wisdom Design System
+   Markaz Al Salam Academy — Serene Academic Design System
+   Aligned with CMS (Quicksand + Julius Sans One + Cairo)
    ========================================================= */
 
 @layer base {
   :root {
-    /* shadcn tokens (mapped to brand surfaces) */
-    --background: 270 14% 98%;        /* #faf9fb */
-    --foreground: 220 6% 7%;          /* #0E0F11 */
+    /* markazalsalam.com official tokens */
+    --mas-primary: #DAECB8;
+    --mas-secondary: #FAD8DF;
+    --mas-lightblue: #AEDBE1;
+    --mas-dark: #0E0F11;
+    --mas-lightgray: #C7C9D1;
+    --mas-lightgray2: #E9EBF2;
+    --mas-lightbrown: #C8AC91;
+    --mas-green: #7CAF1A;
+
+    --surface: #F7FBFC;
+    --surface-soft: #FDF6F8;
+    --surface-bright: #FFFFFF;
+    --surface-container: #EEF5DD;
+    --surface-container-low: #F7FBFC;
+    --surface-container-high: #E9EBF2;
+
+    --ink: #0E0F11;
+    --ink-muted: #5C5F54;
+    --ink-soft: #76786D;
+    --outline: #C7C9D1;
+    --outline-strong: #BABCC5;
+
+    --brand-pink: #D45A78;
+    --brand-pink-soft: #FAD8DF;
+    --brand-pink-tint: #FDF6F8;
+    --brand-sage: #7CAF1A;
+    --brand-sage-soft: #DAECB8;
+    --brand-sage-tint: #EEF5DD;
+    --brand-wine: #471D1D;
+
+    /* shadcn tokens mapped to site brand */
+    --background: 190 33% 98%;
+    --foreground: 220 8% 6%;
     --card: 0 0% 100%;
-    --card-foreground: 220 6% 7%;
+    --card-foreground: 220 8% 6%;
     --popover: 0 0% 100%;
-    --popover-foreground: 220 6% 7%;
-    --primary: 80 31% 31%;            /* #54643b */
-    --primary-foreground: 0 0% 100%;
-    --secondary: 80 56% 82%;          /* #DAECB8 */
-    --secondary-foreground: 220 6% 7%;
-    --muted: 240 11% 95%;
-    --muted-foreground: 240 5% 50%;
-    --accent: 351 81% 92%;            /* #FAD8DF */
-    --accent-foreground: 220 6% 7%;
+    --popover-foreground: 220 8% 6%;
+    --primary: 188 42% 78%;
+    --primary-foreground: 220 8% 6%;
+    --secondary: 346 70% 92%;
+    --secondary-foreground: 220 8% 6%;
+    --muted: 225 14% 93%;
+    --muted-foreground: 75 8% 41%;
+    --accent: 82 74% 39%;
+    --accent-foreground: 0 0% 100%;
     --destructive: 0 84% 50%;
     --destructive-foreground: 0 0% 100%;
-    --border: 232 9% 76%;             /* #BABCC5 */
-    --input: 232 9% 76%;
-    --ring: 80 56% 82%;
+    --border: 228 6% 80%;
+    --input: 228 6% 80%;
+    --ring: 188 42% 60%;
     --radius: 0.75rem;
   }
 
@@ -73,23 +105,26 @@
   }
 
   html, body {
-    /* clip — unlike hidden, does not force overflow-y: auto (nested scroll trap) */
     overflow-x: clip;
     overscroll-behavior-x: none;
   }
 
   body {
     margin: 0;
-    background-color: #faf9fb;
-    color: #0E0F11;
-    font-family: 'Quicksand', sans-serif;
+    background-color: var(--surface);
+    color: var(--ink);
+    font-family: "Quicksand", system-ui, sans-serif;
     font-weight: 500;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Page transition wrapper — no min-height here (avoids nested 100vh double-scroll) */
+  button {
+    font-family: inherit;
+  }
+
+  /* Page transition wrapper */
   .page-transition {
     min-height: 0;
     animation: page-slide-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -104,32 +139,120 @@
     }
   }
 
-  /* RTL handling for Arabic */
-  html[dir="rtl"] body {
-    font-family: 'Noto Naskh Arabic', 'Amiri', serif;
+  /* RTL — Cairo like CMS */
+  html[dir="rtl"] body,
+  [dir="rtl"] body {
+    font-family: "Cairo", "Quicksand", system-ui, sans-serif;
     font-weight: 500;
   }
 
   html[dir="rtl"] .font-display,
-  html[dir="rtl"] h1,
-  html[dir="rtl"] h2 {
-    font-family: 'Noto Naskh Arabic', 'Amiri', serif;
+  html[dir="rtl"] .page-kicker,
+  [dir="rtl"] .font-display,
+  [dir="rtl"] .page-kicker {
+    font-family: "Cairo", "Quicksand", sans-serif;
+    font-weight: 700;
     letter-spacing: 0;
     text-transform: none;
+  }
+
+  html[dir="rtl"] .page-title,
+  html[dir="rtl"] .section-title,
+  [dir="rtl"] .page-title,
+  [dir="rtl"] .section-title {
+    font-family: "Cairo", "Quicksand", sans-serif;
+    letter-spacing: 0;
   }
 }
 
 /* =========================================================
-   Reusable Components
+   Reusable Components — CMS-aligned
    ========================================================= */
 @layer components {
   /* Page surface */
   .page-surface {
     min-height: 100vh;
     min-height: 100dvh;
-    background: #faf9fb;
+    background:
+      radial-gradient(ellipse 60% 40% at 0% 0%, rgba(218, 236, 184, 0.45), transparent 60%),
+      radial-gradient(ellipse 50% 35% at 100% 8%, rgba(250, 216, 223, 0.4), transparent 55%),
+      radial-gradient(ellipse 45% 30% at 95% 95%, rgba(174, 219, 225, 0.35), transparent 50%),
+      var(--surface);
+    color: var(--ink);
     position: relative;
     overflow: clip;
+  }
+
+  /* Typography hierarchy (matches CMS academy-title / font-display usage) */
+  .font-display {
+    font-family: "Julius Sans One", "Cormorant Garamond", serif;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+  }
+
+  .page-kicker {
+    font-family: "Julius Sans One", "Cormorant Garamond", serif;
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .page-title {
+    font-family: "Quicksand", system-ui, sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.35rem, 2.2vw, 1.875rem);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  .section-title {
+    font-family: "Quicksand", system-ui, sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+    line-height: 1.25;
+    color: var(--ink);
+  }
+
+  .page-subtitle {
+    font-family: "Quicksand", system-ui, sans-serif;
+    font-weight: 500;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+
+  .display-title {
+    font-family: "Julius Sans One", "Cormorant Garamond", serif;
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+  }
+
+  /* Soft CMS cards */
+  .card-soft {
+    background: #fff;
+    border-radius: 1rem;
+    border: 1px solid var(--outline);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  }
+
+  .card-surface {
+    background-color: #fff;
+    border-radius: 1rem;
+    border: 1px solid color-mix(in srgb, var(--outline) 55%, transparent);
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+  }
+
+  .card-interactive {
+    cursor: pointer;
+  }
+  .card-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px -16px rgba(27, 28, 24, 0.28);
   }
 
   /* Atmospheric soft blurs */
@@ -140,8 +263,8 @@
     height: 720px;
     border-radius: 9999px;
     filter: blur(120px);
-    opacity: 0.55;
-    background: radial-gradient(closest-side, #E7F9C6 0%, #CAEDF2 65%, transparent 100%);
+    opacity: 0.4;
+    background: radial-gradient(closest-side, var(--brand-sage-soft) 0%, #CAEDF2 65%, transparent 100%);
     z-index: 0;
   }
   .ambient-glow-tl {
@@ -153,68 +276,100 @@
     right: -10%;
   }
   .ambient-glow.pink {
-    background: radial-gradient(closest-side, #FAD8DF 0%, #F6D6C8 60%, transparent 100%);
-    opacity: 0.45;
-  }
-  .ambient-glow.blue {
-    background: radial-gradient(closest-side, #AEDBE1 0%, #E7F9C6 70%, transparent 100%);
+    background: radial-gradient(closest-side, var(--brand-pink-tint) 0%, #F6D6C8 60%, transparent 100%);
     opacity: 0.35;
   }
+  .ambient-glow.blue {
+    background: radial-gradient(closest-side, #AEDBE1 0%, var(--brand-sage-soft) 70%, transparent 100%);
+    opacity: 0.3;
+  }
 
-  /* Pill Buttons (Markaz signature) */
+  /* Site primary action — light blue like markazalsalam.com .btnn */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm;
+    background: var(--mas-lightblue);
+    color: var(--mas-dark);
+    box-shadow: 0 2px 10px -2px rgba(174, 219, 225, 0.55);
+    transition: background-color 0.35s ease, color 0.35s ease, box-shadow 0.25s ease, transform 0.2s ease;
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    background: var(--mas-primary);
+    color: var(--mas-dark);
+    box-shadow: 0 2px 12px -2px rgba(218, 236, 184, 0.55);
+  }
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  .btn-outline-soft {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-medium text-sm bg-white;
+    color: var(--ink);
+    border: 1px solid var(--outline);
+    transition: all 0.2s ease;
+  }
+  .btn-outline-soft:hover {
+    border-color: var(--brand-pink);
+    color: var(--brand-pink);
+  }
+
+  /* Pill Buttons (student signature — softened to CMS ink) */
   .btn-pill {
-    @apply inline-flex items-center justify-center gap-3 font-body font-medium;
+    @apply inline-flex items-center justify-center gap-3 font-body font-semibold;
     position: relative;
-    padding: 0.45em 1.5em;
+    padding: 0.5em 1.35em;
     border: 0;
-    border-radius: 4.9375em;
-    color: #0E0F11;
-    font-size: 1rem;
+    border-radius: 9999px;
+    color: var(--ink);
+    font-size: 0.9375rem;
     line-height: 1.2;
-    text-transform: capitalize;
-    transition: all 0.7s ease;
+    text-transform: none;
+    transition: all 0.35s ease;
     overflow: hidden;
     cursor: pointer;
     z-index: 0;
   }
   .btn-pill .pill-icon {
     @apply inline-flex items-center justify-center;
-    width: 2.4em;
-    height: 2.4em;
-    background-color: #0E0F11;
+    width: 2.2em;
+    height: 2.2em;
+    background-color: var(--ink);
     color: #fff;
     border-radius: 9999px;
-    transition: all 0.7s ease;
-    margin-inline-start: 0.4em;
-    margin-inline-end: -1em;
+    transition: all 0.35s ease;
+    margin-inline-start: 0.35em;
+    margin-inline-end: -0.85em;
   }
 
-  .btn-pill.pink { background-color: #FAD8DF; }
+  .btn-pill.pink { background-color: var(--brand-pink-tint); }
   .btn-pill.blue { background-color: #AEDBE1; }
-  .btn-pill.green { background-color: #DAECB8; }
+  .btn-pill.green { background-color: var(--brand-sage-soft); }
   .btn-pill.peach { background-color: #F6D6C8; }
   .btn-pill.dark {
-    background-color: #0E0F11;
+    background-color: var(--ink);
     color: #FFFFFF;
   }
   .btn-pill.dark .pill-icon {
-    background-color: #DAECB8;
-    color: #0E0F11;
+    background-color: var(--brand-sage-soft);
+    color: var(--ink);
   }
   .btn-pill.ghost {
     background-color: transparent;
-    border: 1px solid #BABCC5;
+    border: 1px solid var(--outline);
   }
 
   .btn-pill:hover {
     transform: translateY(-1px);
   }
-  .btn-pill.pink:hover { background-color: #DAECB8; }
-  .btn-pill.blue:hover { background-color: #DAECB8; }
-  .btn-pill.green:hover { background-color: #FAD8DF; }
-  .btn-pill.peach:hover { background-color: #DAECB8; }
-  .btn-pill.dark:hover { background-color: #54643b; }
-  .btn-pill.ghost:hover { background-color: #F7FBFC; border-color: #DAECB8; }
+  .btn-pill.pink:hover { background-color: var(--brand-sage-soft); }
+  .btn-pill.blue:hover { background-color: var(--brand-sage-soft); }
+  .btn-pill.green:hover { background-color: var(--brand-pink-tint); }
+  .btn-pill.peach:hover { background-color: var(--brand-sage-soft); }
+  .btn-pill.dark:hover { background-color: var(--brand-sage); }
+  .btn-pill.ghost:hover {
+    background-color: var(--surface-container-low);
+    border-color: var(--brand-sage-soft);
+  }
 
   .btn-pill:disabled {
     opacity: 0.5;
@@ -225,22 +380,23 @@
   /* Form fields */
   .input-soft {
     @apply w-full font-body font-medium;
-    padding: 0.825em 1.25em;
-    border: 1px solid #BABCC5;
-    border-radius: 0.7em;
-    background-color: transparent;
-    color: #0E0F11;
-    font-size: 1rem;
+    padding: 0.75em 1.1em;
+    border: 1px solid var(--outline);
+    border-radius: 0.75rem;
+    background-color: #fff;
+    color: var(--ink);
+    font-size: 0.9375rem;
     line-height: 1.4;
-    transition: all 0.45s ease;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
   }
   .input-soft::placeholder {
-    color: #BABCC5;
-    text-transform: capitalize;
+    color: var(--ink-soft);
+    text-transform: none;
   }
   .input-soft:focus {
     outline: none;
-    border-color: #DAECB8;
+    border-color: var(--brand-pink);
+    box-shadow: 0 0 0 3px rgba(230, 59, 106, 0.12);
     background-color: #fff;
   }
 
@@ -254,7 +410,7 @@
     align-items: center;
     justify-content: center;
     pointer-events: none;
-    color: #BABCC5;
+    color: var(--ink-soft);
   }
 
   .field-with-icon .field-caret-slot {
@@ -266,7 +422,7 @@
     align-items: center;
     justify-content: center;
     pointer-events: none;
-    color: #BABCC5;
+    color: var(--ink-soft);
   }
 
   .field-with-icon .input-soft {
@@ -277,65 +433,43 @@
     padding-inline-end: 2.5rem;
   }
 
-  /* Cards */
-  .card-surface {
-    background-color: #fff;
-    border-radius: 1.875em;
-    transition: all 0.7s ease;
-  }
-  .card-interactive {
-    cursor: pointer;
-  }
-  .card-interactive:hover {
-    transform: translateY(-4px);
-  }
-
   .book-card {
-    background-color: #FFFFFF;
-    border: 0.375em solid #AEDBE1;
-    border-radius: 3.75em;
-    padding: 2.5em 1.5em;
+    background-color: #fff;
+    border: 2px solid #AEDBE1;
+    border-radius: 1.25rem;
+    padding: 1.75em 1.25em;
     text-align: center;
-    transition: all 0.7s ease;
+    transition: all 0.35s ease;
   }
-  .book-card.pink { border-color: #FAD8DF; }
+  .book-card.pink { border-color: var(--brand-pink-tint); }
   .book-card.peach { border-color: #F6D6C8; }
-  .book-card.green { border-color: #DAECB8; }
+  .book-card.green { border-color: var(--brand-sage-soft); }
 
   /* Chips / pills */
   .chip {
-    @apply inline-flex items-center gap-2 font-body font-medium;
-    padding: 0.35em 0.95em;
+    @apply inline-flex items-center gap-2 font-body font-semibold;
+    padding: 0.3em 0.85em;
     border-radius: 9999px;
-    font-size: 0.8125rem;
-    background: #DAECB8;
-    color: #0E0F11;
+    font-size: 0.75rem;
+    background: var(--brand-sage-soft);
+    color: var(--ink);
   }
-  .chip.pink { background: #FAD8DF; }
+  .chip.pink { background: var(--brand-pink-tint); }
   .chip.blue { background: #AEDBE1; }
   .chip.peach { background: #F6D6C8; }
-  .chip.dark { background: #0E0F11; color: #FFF; }
+  .chip.dark { background: var(--ink); color: #fff; }
   .chip-dot {
     width: 0.45rem;
     height: 0.45rem;
     border-radius: 9999px;
-    background-color: #54643b;
+    background-color: var(--brand-sage);
   }
-  .chip.pink .chip-dot { background-color: #71585e; }
-  .chip.blue .chip-dot { background-color: #3a656a; }
-
-  /* Section title */
-  .display-title {
-    @apply font-display;
-    font-weight: 400;
-    line-height: 1.02;
-    letter-spacing: -0.025em;
-    color: #0E0F11;
-  }
+  .chip.pink .chip-dot { background-color: var(--brand-pink); }
+  .chip.blue .chip-dot { background-color: #2D8FCB; }
 
   .section-divider {
     height: 1px;
-    background: linear-gradient(to right, transparent, #C7C9D1, transparent);
+    background: linear-gradient(to right, transparent, var(--outline), transparent);
   }
 
   /* Stagger entry animations */
@@ -356,24 +490,25 @@
   .otp-box {
     width: 3.5rem;
     height: 4rem;
-    border-radius: 0.9em;
-    border: 1px solid #BABCC5;
+    border-radius: 0.75rem;
+    border: 1px solid var(--outline);
     background-color: #fff;
     text-align: center;
-    font-family: 'Julius Sans One', serif;
-    font-size: 1.75rem;
-    color: #0E0F11;
-    transition: all 0.45s ease;
+    font-family: "Quicksand", system-ui, sans-serif;
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: var(--ink);
+    transition: all 0.25s ease;
   }
   .otp-box:focus {
     outline: none;
-    border-color: #DAECB8;
-    box-shadow: 0 0 0 4px rgba(218, 236, 184, 0.25);
+    border-color: var(--brand-pink);
+    box-shadow: 0 0 0 3px rgba(230, 59, 106, 0.12);
   }
 
   /* Course overlay gradient */
   .course-img-wrap {
-    border-radius: 1.875em;
+    border-radius: 1rem;
     overflow: hidden;
     position: relative;
   }
@@ -392,8 +527,9 @@
   .nav-link {
     position: relative;
     padding: 0.25em 0;
-    text-transform: capitalize;
-    transition: color 0.45s ease;
+    text-transform: none;
+    font-weight: 600;
+    transition: color 0.3s ease;
   }
   .nav-link::after {
     content: "";
@@ -402,22 +538,22 @@
     inset-inline-start: 0;
     width: 0;
     height: 2px;
-    background-color: #0E0F11;
-    transition: width 0.45s ease;
+    background-color: var(--brand-sage);
+    transition: width 0.3s ease;
   }
   .nav-link:hover::after,
   .nav-link.active::after {
     width: 100%;
   }
   .nav-link.active {
-    color: #0E0F11;
+    color: var(--brand-sage);
   }
 
   /* Decorative leaf/floral */
   .leaf-decor {
     width: 1.25rem;
     height: 1.25rem;
-    background: #DAECB8;
+    background: var(--brand-sage-soft);
     border-radius: 0 100% 0 100%;
     display: inline-block;
     transform: rotate(-45deg);
@@ -508,7 +644,7 @@
     background: rgba(255, 255, 255, 0.96);
     backdrop-filter: saturate(180%) blur(14px);
     -webkit-backdrop-filter: saturate(180%) blur(14px);
-    border-top: 1px solid rgba(186, 188, 197, 0.22);
+    border-top: 1px solid color-mix(in srgb, var(--outline) 45%, transparent);
     padding: 0.5em max(0.75em, env(safe-area-inset-left)) calc(0.45em + env(safe-area-inset-bottom)) max(0.75em, env(safe-area-inset-right));
     display: none;
   }

@@ -27,7 +27,7 @@ export default function InviteResultMobile() {
   const goDashboard = () => navigate("/dashboard");
 
   return (
-    <div className="page-surface bg-[#F7FBFC]" data-testid="invite-screen">
+    <div className="page-surface bg-brand-surface-soft" data-testid="invite-screen">
       <AmbientGlows />
       <AuthHeader
         rightSlot={
@@ -41,12 +41,12 @@ export default function InviteResultMobile() {
       />
 
       <main className="m-page relative z-10 w-full">
-        <h1 className="font-display m-title-page tracking-tight uppercase text-brand-dark text-center mb-4">
+        <h1 className="page-title text-center mb-3">
           {t("communityInvitation")}
         </h1>
 
         <div className="auth-card-mobile w-full bg-white border border-brand-green/30 shadow-sm" data-testid="invite-card">
-          <div className="bg-[#F7FBFC] rounded-[1.35em] border border-brand-blue/30 p-4 mb-4">
+          <div className="bg-brand-surface-soft rounded-[1.35em] border border-brand-blue/30 p-4 mb-4">
             <div className="flex flex-col gap-4 mb-4">
               <div className="w-16 h-16 bg-brand-green/30 rounded-xl flex items-center justify-center shrink-0">
                 <BookOpen size={28} strokeWidth={1.5} className="text-brand-dark/75" />
@@ -55,7 +55,7 @@ export default function InviteResultMobile() {
                 <span className="inline-block bg-brand-pink/60 text-brand-dark text-[9px] font-bold uppercase tracking-wider py-0.5 px-2 rounded-full mb-1">
                   {t("invitedCommunity")}
                 </span>
-                <h3 className="font-display text-xl text-brand-dark mb-1">
+                <h3 className="section-title mb-1">
                   {l(community, "title")} — {l(community, "subtitle")}
                 </h3>
                 <div className="flex flex-wrap items-center gap-2 text-xs text-brand-dark/70 mb-2">
@@ -103,7 +103,7 @@ export default function InviteResultMobile() {
             </button>
           </div>
 
-          <div className="bg-[#F7FBFC] rounded-xl border border-brand-green/20 p-3 flex items-start gap-2 text-xs text-brand-dark/80">
+          <div className="bg-brand-surface-soft rounded-xl border border-brand-green/20 p-3 flex items-start gap-2 text-xs text-brand-dark/80">
             <Info size={16} strokeWidth={1.6} className="text-brand-blue shrink-0 mt-0.5" />
             <p>
               You can view and manage all your communities and courses from your{" "}
@@ -124,7 +124,7 @@ export default function InviteResultMobile() {
 
         <div className="mt-5 auth-card-mobile w-full bg-white border border-brand-green/30 shadow-sm" data-testid="support-banner">
           <div className="flex items-start gap-3 mb-4">
-            <div className="w-10 h-10 bg-[#F7FBFC] rounded-full flex items-center justify-center text-brand-dark/55 shrink-0">
+            <div className="w-10 h-10 bg-brand-surface-soft rounded-full flex items-center justify-center text-brand-dark/55 shrink-0">
               <Headphones size={18} strokeWidth={1.6} />
             </div>
             <div>
