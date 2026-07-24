@@ -36,7 +36,7 @@ export default function ProfileDesktop() {
     <div className="page-surface min-h-screen flex flex-col bg-brand-surface" data-testid="profile-screen">
       <DashboardHeader />
 
-      <main className="max-w-[1200px] mx-auto w-full px-10 py-10 relative">
+      <main className="app-shell flex-grow py-8 sm:py-10 relative">
         <div className="mb-8 flex justify-between items-center w-full">
           <h1 className="page-title">Profile</h1>
           <button
