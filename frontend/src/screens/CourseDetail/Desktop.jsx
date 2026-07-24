@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import DashboardHeader from "@/components/DashboardHeader";
 import CoursePathTracker, { CourseModuleProgressBadge } from "@/components/CoursePathTracker";
+import { CourseDetailSkeleton } from "@/components/LoadingSkeletons";
 import { useApp } from "@/context/AppContext";
 import { useCourseDetailScreen } from "@/hooks/useCourseDetailScreen";
 
@@ -42,9 +43,7 @@ export default function CourseDetailDesktop() {
     return (
       <div className="page-surface min-h-screen flex flex-col bg-white" data-testid="course-detail-screen">
         <DashboardHeader />
-        <main className="app-shell flex-grow py-10 sm:py-12">
-          <p className="text-brand-dark/55">Loading course…</p>
-        </main>
+        <CourseDetailSkeleton />
       </div>
     );
   }
